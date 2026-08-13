@@ -49,11 +49,11 @@
         <arg name="fx" value="387.229248046875"/>
         <arg name="fy" value="387.229248046875"/>
         <!-- maximum velocity, acceleration and jerk the drone will reach -->
-        <arg name="max_vel" value="6.0" />
-        <arg name="max_acc" value="8.0" />
-        <arg name="max_jer" value="120.0" />
+        <arg name="max_vel" value="2.0" />
+        <arg name="max_acc" value="4.0" />
+        <arg name="max_jer" value="20.0" />
         <!--always set to 1.5 times grater than sensing horizen-->
-        <arg name="planning_horizon" value="11.5" />
+        <arg name="planning_horizon" value="15.0" />
         <arg name="use_multitopology_trajs" value="false" />
         <!-- 1: use 2D Nav Goal to select goal  -->
         <!-- 2: use global waypoints below  -->
@@ -81,7 +81,7 @@
     <node pkg="diff_planner" name="drone_$(arg drone_id)_traj_server" type="traj_server" output="screen">
         <remap from="position_cmd" to="drone_$(arg drone_id)_planning/pos_cmd"/>
         <remap from="~planning/trajectory" to="drone_$(arg drone_id)_planning/trajectory"/>
-        <param name="traj_server/time_forward" value="1.5" type="double"/>
+        <param name="traj_server/time_forward" value="1.0" type="double"/>
     </node>
         <!-- monitor_node
     <node pkg="diff_planner" name="drone_$(arg drone_id)_monitor_node" type="monitor_node" output="screen">

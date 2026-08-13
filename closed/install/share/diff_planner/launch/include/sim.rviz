@@ -7,31 +7,24 @@ Panels:
         - /Global Options1
         - /Status1
         - /simulation_map1/Autocompute Value Bounds1
-        - /drone01
-        - /drone01/Planning1
-        - /drone01/Planning1/GuidePath1
-        - /drone01/Planning1/AStar1
         - /drone01/Planning1/SfcCorridor1
         - /drone01/Planning1/SfcCorridor1/Namespaces1
         - /drone01/Planning1/drone_path1/Offset1
         - /drone01/Mapping1
-        - /drone01/Mapping1/occupancy_inflate1
-        - /drone01/Mapping1/occupancy_bigger_inflate1
-        - /drone01/Mapping1/occupancy_unknown1
-        - /drone01/Mapping1/occupancy_unknown_inflate1
+        - /drone01/Mapping1//drone_0_diff_planner_node/grid_map/near_unknown_collision_box1
         - /drone01/Mapping1/occupancy1
-        - /drone01/Simulation1/robot1
-        - /drone01/Simulation1/depth1
-        - /drone11
+        - /drone01/Simulation1
         - /drone11/Planning1
         - /drone11/Mapping1
         - /drone11/Simulation1
         - /drone11/Simulation1/robot1
         - /drone21
         - /drone21/Planning1
+        - /drone21/Planning1/SfcCorridor1
         - /drone21/Mapping1
-        - /drone21/Simulation1
-        - /drone31
+        - /drone21/Mapping1/occupancy_inflate1
+        - /drone21/Mapping1/occupancy_unknown_inflate1
+        - /drone21/Mapping1/occupancy1
         - /drone31/Planning1
         - /drone31/Mapping1
         - /drone31/Simulation1/robot1
@@ -42,7 +35,10 @@ Panels:
         - /drone41/Simulation1/robot1
         - /MovingObstaclesJoystick01/PredictedTrajectories1
         - /MARSIM1/Odometry1
-        - /Odometry1
+        - /Marker2
+        - /Marker3
+        - /Marker4
+        - /MarkerArray2
       Splitter Ratio: 0.4771505296230316
     Tree Height: 879
   - Class: rviz/Selection
@@ -63,7 +59,7 @@ Panels:
   - Class: rviz/Time
     Name: Time
     SyncMode: 0
-    SyncSource: occupancy
+    SyncSource: occupancy_unknown
 Preferences:
   PromptSaveOnExit: true
 Toolbars:
@@ -140,14 +136,6 @@ Visualization Manager:
               Value: true
             - Class: rviz/Marker
               Enabled: true
-              Marker Topic: /drone_0_diff_planner_node/local_target_point
-              Name: local_target_point
-              Namespaces:
-                {}
-              Queue Size: 100
-              Value: true
-            - Class: rviz/Marker
-              Enabled: true
               Marker Topic: /drone_0_diff_planner_node/global_list
               Name: global_path
               Namespaces:
@@ -163,13 +151,13 @@ Visualization Manager:
               Queue Size: 100
               Value: true
             - Class: rviz/Marker
-              Enabled: true
+              Enabled: false
               Marker Topic: /drone_0_diff_planner_node/optimal_list
               Name: optimal_traj
               Namespaces:
                 {}
               Queue Size: 100
-              Value: true
+              Value: false
             - Class: rviz/Marker
               Enabled: true
               Marker Topic: /drone_0_diff_planner_node/failed_list
@@ -233,8 +221,8 @@ Visualization Manager:
             - Alpha: 1
               Autocompute Intensity Bounds: true
               Autocompute Value Bounds:
-                Max Value: 5.474999904632568
-                Min Value: -0.5249999761581421
+                Max Value: 5.900000095367432
+                Min Value: 0.8999999761581421
                 Value: true
               Axis: Z
               Channel Name: intensity
@@ -258,34 +246,6 @@ Visualization Manager:
               Use Fixed Frame: true
               Use rainbow: true
               Value: false
-            - Alpha: 1
-              Autocompute Intensity Bounds: true
-              Autocompute Value Bounds:
-                Max Value: 5.474999904632568
-                Min Value: -0.5249999761581421
-                Value: true
-              Axis: Z
-              Channel Name: intensity
-              Class: rviz/PointCloud2
-              Color: 255; 80; 0
-              Color Transformer: FlatColor
-              Decay Time: 0
-              Enabled: true
-              Invert Rainbow: false
-              Max Color: 255; 255; 255
-              Min Color: 0; 0; 0
-              Name: occupancy_bigger_inflate
-              Position Transformer: XYZ
-              Queue Size: 10
-              Selectable: false
-              Size (Pixels): 3
-              Size (m): 0.15000000596046448
-              Style: Boxes
-              Topic: /drone_0_diff_planner_node/grid_map/occupancy_bigger_inflate
-              Unreliable: false
-              Use Fixed Frame: true
-              Use rainbow: true
-              Value: true
             - Alpha: 1
               Autocompute Intensity Bounds: true
               Autocompute Value Bounds:
@@ -387,7 +347,7 @@ Visualization Manager:
               Marker Topic: /quad0_odom_visualization/robot
               Name: robot
               Namespaces:
-                mesh: true
+                {}
               Queue Size: 100
               Value: true
             - Class: rviz/Image
@@ -402,9 +362,37 @@ Visualization Manager:
               Transport Hint: raw
               Unreliable: false
               Value: false
+            - Alpha: 1
+              Autocompute Intensity Bounds: true
+              Autocompute Value Bounds:
+                Max Value: 56.80705642700195
+                Min Value: -25.426485061645508
+                Value: true
+              Axis: Y
+              Channel Name: intensity
+              Class: rviz/PointCloud2
+              Color: 255; 255; 255
+              Color Transformer: AxisColor
+              Decay Time: 0
+              Enabled: false
+              Invert Rainbow: false
+              Max Color: 255; 255; 255
+              Min Color: 0; 0; 0
+              Name: cloud_registered_no_point_filter_new
+              Position Transformer: XYZ
+              Queue Size: 10
+              Selectable: true
+              Size (Pixels): 10
+              Size (m): 0.009999999776482582
+              Style: Points
+              Topic: /cloud_registered_no_point_filter
+              Unreliable: false
+              Use Fixed Frame: true
+              Use rainbow: true
+              Value: false
           Enabled: true
           Name: Simulation
-      Enabled: true
+      Enabled: false
       Name: drone0
     - Class: rviz/Group
       Displays:
@@ -420,14 +408,6 @@ Visualization Manager:
               Value: true
             - Class: rviz/Marker
               Enabled: true
-              Marker Topic: /drone_1_diff_planner_node/local_target_point
-              Name: local_target_point
-              Namespaces:
-                {}
-              Queue Size: 100
-              Value: true
-            - Class: rviz/Marker
-              Enabled: true
               Marker Topic: /drone_1_diff_planner_node/global_list
               Name: global_path
               Namespaces:
@@ -435,13 +415,13 @@ Visualization Manager:
               Queue Size: 100
               Value: true
             - Class: rviz/Marker
-              Enabled: true
+              Enabled: false
               Marker Topic: /drone_1_diff_planner_node/guide_path
               Name: GuidePath
               Namespaces:
                 {}
               Queue Size: 100
-              Value: true
+              Value: false
             - Class: rviz/Marker
               Enabled: true
               Marker Topic: /drone_1_diff_planner_node/optimal_list
@@ -451,29 +431,29 @@ Visualization Manager:
               Queue Size: 100
               Value: true
             - Class: rviz/Marker
-              Enabled: true
+              Enabled: false
               Marker Topic: /drone_1_diff_planner_node/failed_list
               Name: FailedList
               Namespaces:
                 {}
               Queue Size: 100
-              Value: true
+              Value: false
             - Class: rviz/Marker
-              Enabled: true
+              Enabled: false
               Marker Topic: /drone_1_diff_planner_node/a_star_list
               Name: AStar
               Namespaces:
                 {}
               Queue Size: 100
-              Value: true
+              Value: false
             - Class: rviz/Marker
-              Enabled: true
+              Enabled: false
               Marker Topic: /drone_1_diff_planner_node/init_list
               Name: InitTraj
               Namespaces:
                 {}
               Queue Size: 100
-              Value: true
+              Value: false
             - Class: rviz/MarkerArray
               Enabled: true
               Marker Topic: /drone_1_diff_planner_node/sfc_corridor
@@ -656,7 +636,7 @@ Visualization Manager:
               Value: false
           Enabled: true
           Name: Simulation
-      Enabled: true
+      Enabled: false
       Name: drone1
     - Class: rviz/Group
       Displays:
@@ -672,7 +652,7 @@ Visualization Manager:
               Value: true
             - Class: rviz/Marker
               Enabled: true
-              Marker Topic: /drone_0_diff_planner_node/global_list
+              Marker Topic: /drone_2_diff_planner_node/global_list
               Name: global_path
               Namespaces:
                 {}
@@ -680,7 +660,7 @@ Visualization Manager:
               Value: true
             - Class: rviz/Marker
               Enabled: true
-              Marker Topic: /drone_0_diff_planner_node/guide_path
+              Marker Topic: /drone_2_diff_planner_node/guide_path
               Name: GuidePath
               Namespaces:
                 {}
@@ -704,7 +684,7 @@ Visualization Manager:
               Value: true
             - Class: rviz/Marker
               Enabled: true
-              Marker Topic: /drone_0_diff_planner_node/a_star_list
+              Marker Topic: /drone_2_diff_planner_node/a_star_list
               Name: AStar
               Namespaces:
                 {}
@@ -720,7 +700,7 @@ Visualization Manager:
               Value: true
             - Class: rviz/MarkerArray
               Enabled: true
-              Marker Topic: /drone_0_diff_planner_node/sfc_corridor
+              Marker Topic: /drone_2_diff_planner_node/sfc_corridor
               Name: SfcCorridor
               Namespaces:
                 {}
@@ -757,8 +737,8 @@ Visualization Manager:
             - Alpha: 1
               Autocompute Intensity Bounds: true
               Autocompute Value Bounds:
-                Max Value: 5.324999809265137
-                Min Value: -0.375
+                Max Value: 2.5
+                Min Value: -0.8999999761581421
                 Value: true
               Axis: Z
               Channel Name: intensity
@@ -766,7 +746,7 @@ Visualization Manager:
               Color: 29; 108; 212
               Color Transformer: AxisColor
               Decay Time: 0
-              Enabled: false
+              Enabled: true
               Invert Rainbow: false
               Max Color: 255; 255; 255
               Min Color: 0; 0; 0
@@ -775,13 +755,13 @@ Visualization Manager:
               Queue Size: 10
               Selectable: false
               Size (Pixels): 3
-              Size (m): 0.15000000596046448
+              Size (m): 0.20000000298023224
               Style: Boxes
               Topic: /drone_2_diff_planner_node/grid_map/occupancy_inflate
               Unreliable: false
               Use Fixed Frame: true
               Use rainbow: true
-              Value: false
+              Value: true
             - Alpha: 1
               Autocompute Intensity Bounds: true
               Autocompute Value Bounds:
@@ -794,7 +774,7 @@ Visualization Manager:
               Color: 255; 255; 255
               Color Transformer: Intensity
               Decay Time: 0
-              Enabled: false
+              Enabled: true
               Invert Rainbow: false
               Max Color: 136; 138; 133
               Min Color: 85; 87; 83
@@ -803,13 +783,13 @@ Visualization Manager:
               Queue Size: 10
               Selectable: true
               Size (Pixels): 3
-              Size (m): 0.15000000596046448
+              Size (m): 0.20000000298023224
               Style: Boxes
-              Topic: /drone_0_diff_planner_node/grid_map/occupancy_unknown
+              Topic: /drone_2_diff_planner_node/grid_map/occupancy_unknown
               Unreliable: false
               Use Fixed Frame: true
               Use rainbow: true
-              Value: false
+              Value: true
             - Alpha: 1
               Autocompute Intensity Bounds: true
               Autocompute Value Bounds:
@@ -822,7 +802,7 @@ Visualization Manager:
               Color: 255; 180; 0
               Color Transformer: FlatColor
               Decay Time: 0
-              Enabled: false
+              Enabled: true
               Invert Rainbow: false
               Max Color: 255; 255; 255
               Min Color: 0; 0; 0
@@ -831,16 +811,16 @@ Visualization Manager:
               Queue Size: 10
               Selectable: true
               Size (Pixels): 3
-              Size (m): 0.15000000596046448
+              Size (m): 0.20000000298023224
               Style: Boxes
-              Topic: /drone_0_diff_planner_node/grid_map/occupancy_unknown_inflate
+              Topic: /drone_2_diff_planner_node/grid_map/occupancy_unknown_inflate
               Unreliable: false
               Use Fixed Frame: true
               Use rainbow: true
-              Value: false
+              Value: true
             - Class: rviz/Marker
               Enabled: true
-              Marker Topic: /drone_0_diff_planner_node/grid_map/near_unknown_collision_box
+              Marker Topic: /drone_2_diff_planner_node/grid_map/near_unknown_collision_box
               Name: /drone_0_diff_planner_node/grid_map/near_unknown_collision_box
               Namespaces:
                 {}
@@ -867,9 +847,9 @@ Visualization Manager:
               Queue Size: 10
               Selectable: true
               Size (Pixels): 3
-              Size (m): 0.15000000596046448
+              Size (m): 0.20000000298023224
               Style: Boxes
-              Topic: /drone_3_diff_planner_node/grid_map/occupancy
+              Topic: /drone_2_diff_planner_node/grid_map/occupancy
               Unreliable: false
               Use Fixed Frame: true
               Use rainbow: true
@@ -900,7 +880,7 @@ Visualization Manager:
               Value: false
           Enabled: true
           Name: Simulation
-      Enabled: true
+      Enabled: false
       Name: drone2
     - Class: rviz/Group
       Displays:
@@ -923,13 +903,13 @@ Visualization Manager:
               Queue Size: 100
               Value: true
             - Class: rviz/Marker
-              Enabled: true
+              Enabled: false
               Marker Topic: /drone_0_diff_planner_node/guide_path
               Name: GuidePath
               Namespaces:
                 {}
               Queue Size: 100
-              Value: true
+              Value: false
             - Class: rviz/Marker
               Enabled: true
               Marker Topic: /drone_3_diff_planner_node/optimal_list
@@ -939,29 +919,29 @@ Visualization Manager:
               Queue Size: 100
               Value: true
             - Class: rviz/Marker
-              Enabled: true
+              Enabled: false
               Marker Topic: /drone_3_diff_planner_node/failed_list
               Name: FailedList
               Namespaces:
                 {}
               Queue Size: 100
-              Value: true
+              Value: false
             - Class: rviz/Marker
-              Enabled: true
+              Enabled: false
               Marker Topic: /drone_0_diff_planner_node/a_star_list
               Name: AStar
               Namespaces:
                 {}
               Queue Size: 100
-              Value: true
+              Value: false
             - Class: rviz/Marker
-              Enabled: true
+              Enabled: false
               Marker Topic: /drone_3_diff_planner_node/init_list
               Name: InitTraj
               Namespaces:
                 {}
               Queue Size: 100
-              Value: true
+              Value: false
             - Class: rviz/MarkerArray
               Enabled: true
               Marker Topic: /drone_0_diff_planner_node/sfc_corridor
@@ -1144,7 +1124,7 @@ Visualization Manager:
               Value: false
           Enabled: true
           Name: Simulation
-      Enabled: true
+      Enabled: false
       Name: drone3
     - Class: rviz/Group
       Displays:
@@ -1155,7 +1135,7 @@ Visualization Manager:
               Marker Topic: /drone_4_diff_planner_node/global_list
               Name: goal_point
               Namespaces:
-                {}
+                "": true
               Queue Size: 100
               Value: true
             - Class: rviz/Marker
@@ -1163,7 +1143,7 @@ Visualization Manager:
               Marker Topic: /drone_4_diff_planner_node/global_list
               Name: global_path
               Namespaces:
-                {}
+                "": true
               Queue Size: 100
               Value: true
             - Class: rviz/Marker
@@ -1179,7 +1159,7 @@ Visualization Manager:
               Marker Topic: /drone_4_diff_planner_node/optimal_list
               Name: optimal_traj
               Namespaces:
-                {}
+                "": true
               Queue Size: 100
               Value: true
             - Class: rviz/Marker
@@ -1187,7 +1167,7 @@ Visualization Manager:
               Marker Topic: /drone_4_diff_planner_node/failed_list
               Name: FailedList
               Namespaces:
-                {}
+                "": true
               Queue Size: 100
               Value: true
             - Class: rviz/Marker
@@ -1195,7 +1175,7 @@ Visualization Manager:
               Marker Topic: /drone_4_diff_planner_node/a_star_list
               Name: AStar
               Namespaces:
-                {}
+                "": true
               Queue Size: 100
               Value: true
             - Class: rviz/Marker
@@ -1203,7 +1183,7 @@ Visualization Manager:
               Marker Topic: /drone_4_diff_planner_node/init_list
               Name: InitTraj
               Namespaces:
-                {}
+                "": true
               Queue Size: 100
               Value: true
             - Class: rviz/MarkerArray
@@ -1211,7 +1191,10 @@ Visualization Manager:
               Marker Topic: /drone_4_diff_planner_node/sfc_corridor
               Name: SfcCorridor
               Namespaces:
-                {}
+                sfc_corridor/edge: true
+                sfc_corridor/mesh: true
+                sfc_corridor/seed: true
+                sfc_corridor/waypoint: true
               Queue Size: 100
               Value: true
             - Alpha: 1
@@ -1245,8 +1228,8 @@ Visualization Manager:
             - Alpha: 1
               Autocompute Intensity Bounds: true
               Autocompute Value Bounds:
-                Max Value: 5.324999809265137
-                Min Value: -0.375
+                Max Value: 2.5
+                Min Value: -0.699999988079071
                 Value: true
               Axis: Z
               Channel Name: intensity
@@ -1254,7 +1237,7 @@ Visualization Manager:
               Color: 29; 108; 212
               Color Transformer: AxisColor
               Decay Time: 0
-              Enabled: false
+              Enabled: true
               Invert Rainbow: false
               Max Color: 255; 255; 255
               Min Color: 0; 0; 0
@@ -1269,7 +1252,7 @@ Visualization Manager:
               Unreliable: false
               Use Fixed Frame: true
               Use rainbow: true
-              Value: false
+              Value: true
             - Alpha: 1
               Autocompute Intensity Bounds: true
               Autocompute Value Bounds:
@@ -1282,7 +1265,7 @@ Visualization Manager:
               Color: 255; 255; 255
               Color Transformer: Intensity
               Decay Time: 0
-              Enabled: false
+              Enabled: true
               Invert Rainbow: false
               Max Color: 136; 138; 133
               Min Color: 85; 87; 83
@@ -1297,7 +1280,7 @@ Visualization Manager:
               Unreliable: false
               Use Fixed Frame: true
               Use rainbow: true
-              Value: false
+              Value: true
             - Alpha: 1
               Autocompute Intensity Bounds: true
               Autocompute Value Bounds:
@@ -1310,7 +1293,7 @@ Visualization Manager:
               Color: 255; 180; 0
               Color Transformer: FlatColor
               Decay Time: 0
-              Enabled: false
+              Enabled: true
               Invert Rainbow: false
               Max Color: 255; 255; 255
               Min Color: 0; 0; 0
@@ -1325,7 +1308,7 @@ Visualization Manager:
               Unreliable: false
               Use Fixed Frame: true
               Use rainbow: true
-              Value: false
+              Value: true
             - Class: rviz/Marker
               Enabled: true
               Marker Topic: /drone_4_diff_planner_node/grid_map/near_unknown_collision_box
@@ -1645,13 +1628,48 @@ Visualization Manager:
         Shaft Length: 1
         Shaft Radius: 0.05000000074505806
         Value: Axes
-      Topic: /ekf/ekf_odom
+      Topic: /ekf_quat/ekf_odom
       Unreliable: false
       Value: true
-    - Class: rviz/Marker
+    - Angle Tolerance: 0.10000000149011612
+      Class: rviz/Odometry
+      Covariance:
+        Orientation:
+          Alpha: 0.5
+          Color: 255; 255; 127
+          Color Style: Unique
+          Frame: Local
+          Offset: 1
+          Scale: 1
+          Value: true
+        Position:
+          Alpha: 0.30000001192092896
+          Color: 204; 51; 204
+          Scale: 1
+          Value: true
+        Value: true
+      Enabled: false
+      Keep: 1
+      Name: Odometry
+      Position Tolerance: 0.10000000149011612
+      Queue Size: 10
+      Shape:
+        Alpha: 1
+        Axes Length: 1
+        Axes Radius: 0.10000000149011612
+        Color: 255; 25; 0
+        Head Length: 0.30000001192092896
+        Head Radius: 0.10000000149011612
+        Shaft Length: 1
+        Shaft Radius: 0.05000000074505806
+        Value: Axes
+      Topic: /bridge/broadcast_odom_from_planner
+      Unreliable: false
+      Value: false
+    - Class: rviz/MarkerArray
       Enabled: true
-      Marker Topic: /drone_3_diff_planner_node/failed_list
-      Name: Marker
+      Marker Topic: /trajectory_visualization
+      Name: MarkerArray
       Namespaces:
         {}
       Queue Size: 100
@@ -1688,13 +1706,142 @@ Visualization Manager:
         Shaft Length: 1
         Shaft Radius: 0.05000000074505806
         Value: Axes
-      Topic: /bridge/broadcast_odom_from_planner
+      Topic: /test_drone_0_odom
+      Unreliable: false
+      Value: true
+    - Angle Tolerance: 0.10000000149011612
+      Class: rviz/Odometry
+      Covariance:
+        Orientation:
+          Alpha: 0.5
+          Color: 255; 255; 127
+          Color Style: Unique
+          Frame: Local
+          Offset: 1
+          Scale: 1
+          Value: true
+        Position:
+          Alpha: 0.30000001192092896
+          Color: 204; 51; 204
+          Scale: 1
+          Value: true
+        Value: true
+      Enabled: true
+      Keep: 1
+      Name: Odometry
+      Position Tolerance: 0.10000000149011612
+      Queue Size: 10
+      Shape:
+        Alpha: 1
+        Axes Length: 1
+        Axes Radius: 0.10000000149011612
+        Color: 255; 25; 0
+        Head Length: 0.30000001192092896
+        Head Radius: 0.10000000149011612
+        Shaft Length: 1
+        Shaft Radius: 0.05000000074505806
+        Value: Axes
+      Topic: /test_drone_1_odom
+      Unreliable: false
+      Value: true
+    - Angle Tolerance: 0.10000000149011612
+      Class: rviz/Odometry
+      Covariance:
+        Orientation:
+          Alpha: 0.5
+          Color: 255; 255; 127
+          Color Style: Unique
+          Frame: Local
+          Offset: 1
+          Scale: 1
+          Value: true
+        Position:
+          Alpha: 0.30000001192092896
+          Color: 204; 51; 204
+          Scale: 1
+          Value: true
+        Value: true
+      Enabled: true
+      Keep: 1
+      Name: Odometry
+      Position Tolerance: 0.10000000149011612
+      Queue Size: 10
+      Shape:
+        Alpha: 1
+        Axes Length: 1
+        Axes Radius: 0.10000000149011612
+        Color: 255; 25; 0
+        Head Length: 0.30000001192092896
+        Head Radius: 0.10000000149011612
+        Shaft Length: 1
+        Shaft Radius: 0.05000000074505806
+        Value: Axes
+      Topic: /test_drone_2_odom
+      Unreliable: false
+      Value: true
+    - Angle Tolerance: 0.10000000149011612
+      Class: rviz/Odometry
+      Covariance:
+        Orientation:
+          Alpha: 0.5
+          Color: 255; 255; 127
+          Color Style: Unique
+          Frame: Local
+          Offset: 1
+          Scale: 1
+          Value: true
+        Position:
+          Alpha: 0.30000001192092896
+          Color: 204; 51; 204
+          Scale: 1
+          Value: true
+        Value: true
+      Enabled: true
+      Keep: 1
+      Name: Odometry
+      Position Tolerance: 0.10000000149011612
+      Queue Size: 10
+      Shape:
+        Alpha: 1
+        Axes Length: 1
+        Axes Radius: 0.10000000149011612
+        Color: 255; 25; 0
+        Head Length: 0.30000001192092896
+        Head Radius: 0.10000000149011612
+        Shaft Length: 1
+        Shaft Radius: 0.05000000074505806
+        Value: Axes
+      Topic: /test_drone_3_odom
       Unreliable: false
       Value: true
     - Class: rviz/Marker
       Enabled: true
-      Marker Topic: /drone_3_diff_planner_node/optimal_list
+      Marker Topic: /drone_0_diff_planner_node/start_inner_target_pts
       Name: Marker
+      Namespaces:
+        start_inner_target_pts_idx: true
+      Queue Size: 100
+      Value: true
+    - Class: rviz/Marker
+      Enabled: true
+      Marker Topic: /drone_0_diff_planner_node/guide_path
+      Name: Marker
+      Namespaces:
+        {}
+      Queue Size: 100
+      Value: true
+    - Class: rviz/Marker
+      Enabled: true
+      Marker Topic: /drone_0_diff_planner_node/a_star_split_path
+      Name: Marker
+      Namespaces:
+        "": true
+      Queue Size: 100
+      Value: true
+    - Class: rviz/MarkerArray
+      Enabled: true
+      Marker Topic: /drone_0_diff_planner_node/segment_ids_vis
+      Name: MarkerArray
       Namespaces:
         {}
       Queue Size: 100
@@ -1729,7 +1876,7 @@ Visualization Manager:
   Views:
     Current:
       Class: rviz/XYOrbit
-      Distance: 35.369842529296875
+      Distance: 7.182683944702148
       Enable Stereo Rendering:
         Stereo Eye Separation: 0.05999999865889549
         Stereo Focal Distance: 1
@@ -1737,17 +1884,17 @@ Visualization Manager:
         Value: false
       Field of View: 0.7853981852531433
       Focal Point:
-        X: -12.90428352355957
-        Y: -6.352756023406982
-        Z: 3.6695622839033604e-05
-      Focal Shape Fixed Size: true
+        X: -3.73515248298645
+        Y: -2.422071695327759
+        Z: -8.091756171779707e-06
+      Focal Shape Fixed Size: false
       Focal Shape Size: 0.05000000074505806
       Invert Z Axis: false
       Name: Current View
       Near Clip Distance: 0.009999999776482582
-      Pitch: 1.2047971487045288
+      Pitch: 0.9147971868515015
       Target Frame: drone_odom
-      Yaw: 3.157841682434082
+      Yaw: 3.3616206645965576
     Saved:
       - Class: rviz/FPS
         Enable Stereo Rendering:

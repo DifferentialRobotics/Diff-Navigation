@@ -1,0 +1,17 @@
+<launch>
+  <arg name="num_drones" default="5"/>
+  <arg name="bridge_topic" default="/bridge/broadcast_traj_from_planner"/>
+  <arg name="local_topic" default="/broadcast_traj_from_planner"/>
+  <arg name="output_topic" default="/trajectory_visualization"/>
+  <arg name="update_rate" default="0.2"/>
+  <arg name="sample_interval" default="0.2"/>
+
+  <node pkg="diff_planner" type="trajectory_visualizer" name="trajectory_visualizer" output="screen">
+    <param name="num_drones" value="$(arg num_drones)"/>
+    <param name="bridge_topic" value="$(arg bridge_topic)"/>
+    <param name="local_topic" value="$(arg local_topic)"/>
+    <param name="output_topic" value="$(arg output_topic)"/>
+    <param name="update_rate" value="$(arg update_rate)"/>
+    <param name="sample_interval" value="$(arg sample_interval)"/>
+  </node>
+</launch>

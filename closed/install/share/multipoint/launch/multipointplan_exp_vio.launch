@@ -16,7 +16,7 @@
         <param name="back_plan" value="$(arg back_plan)"/>
         <param name="auto_planning" value="$(arg auto_planning)"/>
         <param name="auto_landing" value="$(arg auto_landing)"/>
-        <param name="enable_yaw_align" value="true" type="bool"/>     <!-- true=启用yaw预对准, false=关闭 -->
+        <param name="enable_yaw_align" value="false" type="bool"/>     <!-- true=启用yaw预对准, false=关闭 -->
         <param name="yaw_align_thresh" value="1.57" type="double"/>    <!-- 触发阈值(rad) -->
     </node>
 </launch>

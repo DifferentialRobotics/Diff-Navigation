@@ -1,0 +1,56 @@
+<launch>
+    <arg name="drone_id"/>
+    <arg name="init_x"/>
+    <arg name="init_y"/>
+    <arg name="init_z"/>
+    <arg name="target0_x"/>
+    <arg name="target0_y"/>
+    <arg name="target0_z"/>
+    <arg name="map_size_x"/>
+    <arg name="map_size_y"/>
+    <arg name="map_size_z"/>
+    <arg name="drone_num"/>
+    <arg name="map_name"/>
+    <arg name="downsample_resolution"/>
+    <arg name="use_gpu"/>
+    <arg name="use_uav_extra_model"/>
+    <arg name="lidar_roll"/>
+    <arg name="lidar_pitch"/>
+    <arg name="map_offset_x"/>
+    <arg name="map_offset_y"/>
+    <arg name="map_offset_z"/>
+    <arg name="init_yaw"/>
+
+    <include file="$(find diff_planner)/launch/include/run_in_sim.xml">
+        <arg name="drone_id" value="$(arg drone_id)"/>
+        <arg name="target0_x" value="$(arg target0_x)"/>
+        <arg name="target0_y" value="$(arg target0_y)"/>
+        <arg name="target0_z" value="$(arg target0_z)"/>
+        <arg name="map_size_x" value="$(arg map_size_x)"/>
+        <arg name="map_size_y" value="$(arg map_size_y)"/>
+        <arg name="map_size_z" value="$(arg map_size_z)"/>
+        <arg name="odom_topic" value="/quad_$(arg drone_id)/lidar_slam/odom"/>
+        <arg name="cloud_topic" value="/quad_$(arg drone_id)/lidar_render/cloud"/>
+    </include>
+
+    <include file="$(find mars_drone_sim)/launch/single_drone_mid360.xml">
+        <arg name="drone_id" value="$(arg drone_id)"/>
+        <arg name="uav_num_" value="$(arg drone_num)"/>
+        <arg name="lidar_type" value="mid360"/>
+        <arg name="init_x_" value="$(arg init_x)"/>
+        <arg name="init_y_" value="$(arg init_y)"/>
+        <arg name="init_z_" value="$(arg init_z)"/>
+        <arg name="map_offset_x" value="$(arg map_offset_x)"/>
+        <arg name="map_offset_y" value="$(arg map_offset_y)"/>
+        <arg name="map_offset_z" value="$(arg map_offset_z)"/>
+        <arg name="init_yaw" value="$(arg init_yaw)"/>
+        <arg name="map_name_" value="$(arg map_name)"/>
+        <arg name="downsample_resolution_" value="$(arg downsample_resolution)"/>
+        <arg name="odom_topic" value="/quad_$(arg drone_id)/lidar_slam/odom"/>
+        <arg name="cloud_topic" value="/quad_$(arg drone_id)/lidar_render/cloud"/>
+        <arg name="use_gpu" value="$(arg use_gpu)"/>
+        <arg name="use_uav_extra_model_" value="$(arg use_uav_extra_model)"/>
+        <arg name="lidar_roll" value="$(arg lidar_roll)"/>
+        <arg name="lidar_pitch" value="$(arg lidar_pitch)"/>
+    </include>
+</launch>
