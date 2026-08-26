@@ -1,5 +1,6 @@
 .vscode
 closed/build/
 closed/devel/
+closed/src/
 open/build/
 open/devel/

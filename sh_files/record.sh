@@ -7,11 +7,10 @@ rosbag record --tcpnodelay /back_trigger \
 /drone_0_diff_planner_node/a_star_list \
 /drone_0_diff_planner_node/failed_list \
 /drone_0_diff_planner_node/global_list \
+/drone_0_diff_planner_node/guide_path \
 /drone_0_diff_planner_node/global_list_array \
 /drone_0_diff_planner_node/goal_point \
 /drone_0_diff_planner_node/goal_point_array \
-/drone_0_diff_planner_node/grid_map/occupancy \
-/drone_0_diff_planner_node/grid_map/occupancy_inflate \
 /drone_0_diff_planner_node/init_list \
 /drone_0_diff_planner_node/init_list_array \
 /drone_0_diff_planner_node/mandatory_stop \
@@ -22,8 +21,13 @@ rosbag record --tcpnodelay /back_trigger \
 /drone_0_diff_planner_node/planning/trajectory \
 /drone_0_diff_planner_node/failed_list \
 /drone_0_diff_planner_node/failed_list_array \
-/drone_0_diff_planner_node/optimal_list \
 /drone_0_diff_planner_node/optimal_list_array \
+/drone_0_diff_planner_node/start_inner_target_pts \
+/drone_0_diff_planner_node/sfc_corridor \
+/drone_0_diff_planner_node/segment_ids_vis \
+/drone_0_diff_planner_node/grid_map/occupancy \
+/drone_0_diff_planner_node/grid_map/occupancy_inflate \
+/drone_0_diff_planner_node/grid_map/occupancy_unknown \
 /ekf/acc_filtered \
 /ekf/ahead_ekf_odom \
 /ekf/cam_ekf_odom \

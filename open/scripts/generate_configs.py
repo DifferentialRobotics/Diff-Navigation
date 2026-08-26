@@ -117,10 +117,6 @@ def generate_multipoint_args():
             points_yaml.append(f"  - [{pt[0]}, {pt[1]}, {pt[2]}, {pt[3]}]")
         else:
             points_yaml.append(f"  - [{pt[0]}, {pt[1]}, {pt[2]}]")
-    points_yaml.append("back_points:")
-    for pt in mp.get('back_points', []):
-        points_yaml.append(f"  - [{pt[0]}, {pt[1]}, {pt[2]}]")
-
     tf = tempfile.NamedTemporaryFile(mode='w', suffix='.yaml', delete=False, prefix='points_')
     tf.write('\n'.join(points_yaml))
     tf.close()
@@ -131,8 +127,6 @@ def generate_multipoint_args():
     args.append(f'next_distance:={mp.get("next_distance", 0.1)}')
     auto_plan = '1' if mp.get('auto_planning', False) else '0'
     args.append(f'auto_planning:={auto_plan}')
-    auto_land = '1' if mp.get('auto_landing', False) else '0'
-    args.append(f'auto_landing:={auto_land}')
     enable_ya = 'true' if mp.get('enable_yaw_align', False) else 'false'
     args.append(f'enable_yaw_align:={enable_ya}')
     args.append(f'yaw_align_thresh:={mp.get("yaw_align_thresh", 1.8)}')

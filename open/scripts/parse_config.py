@@ -82,8 +82,6 @@ def main():
         print(f'NEXT_DISTANCE={mp.get("next_distance", 0.1)}')
         auto_plan = mp.get('auto_planning', False)
         print(f'AUTO_PLANNING={1 if auto_plan else 0}')
-        auto_land = mp.get('auto_landing', False)
-        print(f'AUTO_LANDING={1 if auto_land else 0}')
         enable_ya = mp.get('enable_yaw_align', False)
         print(f'ENABLE_YAW_ALIGN={"true" if enable_ya else "false"}')
         print(f'YAW_ALIGN_THRESH={mp.get("yaw_align_thresh", 1.8)}')
