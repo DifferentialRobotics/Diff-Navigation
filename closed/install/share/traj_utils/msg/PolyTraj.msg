@@ -7,3 +7,4 @@ float32[] coef_x
 float32[] coef_y
 float32[] coef_z
 float32[] duration
+float32 traj_timeout

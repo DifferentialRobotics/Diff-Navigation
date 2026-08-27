@@ -31,7 +31,8 @@ struct PolyTraj_
     , coef_x()
     , coef_y()
     , coef_z()
-    , duration()  {
+    , duration()
+    , traj_timeout(0.0)  {
     }
   PolyTraj_(const ContainerAllocator& _alloc)
     : drone_id(0)
@@ -41,7 +42,8 @@ struct PolyTraj_
     , coef_x(_alloc)
     , coef_y(_alloc)
     , coef_z(_alloc)
-    , duration(_alloc)  {
+    , duration(_alloc)
+    , traj_timeout(0.0)  {
   (void)_alloc;
     }
 
@@ -70,6 +72,9 @@ struct PolyTraj_
 
    typedef std::vector<float, typename std::allocator_traits<ContainerAllocator>::template rebind_alloc<float>> _duration_type;
   _duration_type duration;
+
+   typedef float _traj_timeout_type;
+  _traj_timeout_type traj_timeout;
 
 
 
@@ -107,7 +112,8 @@ bool operator==(const ::traj_utils::PolyTraj_<ContainerAllocator1> & lhs, const 
     lhs.coef_x == rhs.coef_x &&
     lhs.coef_y == rhs.coef_y &&
     lhs.coef_z == rhs.coef_z &&
-    lhs.duration == rhs.duration;
+    lhs.duration == rhs.duration &&
+    lhs.traj_timeout == rhs.traj_timeout;
 }
 
 template<typename ContainerAllocator1, typename ContainerAllocator2>
@@ -164,12 +170,12 @@ struct MD5Sum< ::traj_utils::PolyTraj_<ContainerAllocator> >
 {
   static const char* value()
   {
-    return "7d47340fc475c0357eff322fb6ab494d";
+    return "5ab2d87dbf376e62d1d9dcaa042c72cd";
   }
 
   static const char* value(const ::traj_utils::PolyTraj_<ContainerAllocator>&) { return value(); }
-  static const uint64_t static_value1 = 0x7d47340fc475c035ULL;
-  static const uint64_t static_value2 = 0x7eff322fb6ab494dULL;
+  static const uint64_t static_value1 = 0x5ab2d87dbf376e62ULL;
+  static const uint64_t static_value2 = 0xd1d9dcaa042c72cdULL;
 };
 
 template<class ContainerAllocator>
@@ -197,6 +203,7 @@ struct Definition< ::traj_utils::PolyTraj_<ContainerAllocator> >
 "float32[] coef_y\n"
 "float32[] coef_z\n"
 "float32[] duration\n"
+"float32 traj_timeout\n"
 ;
   }
 
@@ -223,6 +230,7 @@ namespace serialization
       stream.next(m.coef_y);
       stream.next(m.coef_z);
       stream.next(m.duration);
+      stream.next(m.traj_timeout);
     }
 
     ROS_DECLARE_ALLINONE_SERIALIZER
@@ -273,6 +281,8 @@ struct Printer< ::traj_utils::PolyTraj_<ContainerAllocator> >
       s << indent << "  duration[" << i << "]: ";
       Printer<float>::stream(s, indent + "  ", v.duration[i]);
     }
+    s << indent << "traj_timeout: ";
+    Printer<float>::stream(s, indent + "  ", v.traj_timeout);
   }
 };
 

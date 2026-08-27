@@ -9,7 +9,7 @@ import struct
 import genpy
 
 class PolyTraj(genpy.Message):
-  _md5sum = "7d47340fc475c0357eff322fb6ab494d"
+  _md5sum = "5ab2d87dbf376e62d1d9dcaa042c72cd"
   _type = "traj_utils/PolyTraj"
   _has_header = False  # flag to mark the presence of a Header object
   _full_text = """int16 drone_id
@@ -21,9 +21,10 @@ float32[] coef_x
 float32[] coef_y
 float32[] coef_z
 float32[] duration
+float32 traj_timeout
 """
-  __slots__ = ['drone_id','traj_id','start_time','order','coef_x','coef_y','coef_z','duration']
-  _slot_types = ['int16','int32','time','uint8','float32[]','float32[]','float32[]','float32[]']
+  __slots__ = ['drone_id','traj_id','start_time','order','coef_x','coef_y','coef_z','duration','traj_timeout']
+  _slot_types = ['int16','int32','time','uint8','float32[]','float32[]','float32[]','float32[]','float32']
 
   def __init__(self, *args, **kwds):
     """
@@ -33,7 +34,7 @@ float32[] duration
     changes.  You cannot mix in-order arguments and keyword arguments.
 
     The available fields are:
-       drone_id,traj_id,start_time,order,coef_x,coef_y,coef_z,duration
+       drone_id,traj_id,start_time,order,coef_x,coef_y,coef_z,duration,traj_timeout
 
     :param args: complete set of field values, in .msg order
     :param kwds: use keyword arguments corresponding to message field names
@@ -58,6 +59,8 @@ float32[] duration
         self.coef_z = []
       if self.duration is None:
         self.duration = []
+      if self.traj_timeout is None:
+        self.traj_timeout = 0.
     else:
       self.drone_id = 0
       self.traj_id = 0
@@ -67,6 +70,7 @@ float32[] duration
       self.coef_y = []
       self.coef_z = []
       self.duration = []
+      self.traj_timeout = 0.
 
   def _get_types(self):
     """
@@ -98,6 +102,8 @@ float32[] duration
       buff.write(_struct_I.pack(length))
       pattern = '<%sf'%length
       buff.write(struct.Struct(pattern).pack(*self.duration))
+      _x = self.traj_timeout
+      buff.write(_get_struct_f().pack(_x))
     except struct.error as se: self._check_types(struct.error("%s: '%s' when writing '%s'" % (type(se), str(se), str(locals().get('_x', self)))))
     except TypeError as te: self._check_types(ValueError("%s: '%s' when writing '%s'" % (type(te), str(te), str(locals().get('_x', self)))))
 
@@ -148,6 +154,9 @@ float32[] duration
       s = struct.Struct(pattern)
       end += s.size
       self.duration = s.unpack(str[start:end])
+      start = end
+      end += 4
+      (self.traj_timeout,) = _get_struct_f().unpack(str[start:end])
       self.start_time.canon()
       return self
     except struct.error as e:
@@ -179,6 +188,8 @@ float32[] duration
       buff.write(_struct_I.pack(length))
       pattern = '<%sf'%length
       buff.write(self.duration.tostring())
+      _x = self.traj_timeout
+      buff.write(_get_struct_f().pack(_x))
     except struct.error as se: self._check_types(struct.error("%s: '%s' when writing '%s'" % (type(se), str(se), str(locals().get('_x', self)))))
     except TypeError as te: self._check_types(ValueError("%s: '%s' when writing '%s'" % (type(te), str(te), str(locals().get('_x', self)))))
 
@@ -230,6 +241,9 @@ float32[] duration
       s = struct.Struct(pattern)
       end += s.size
       self.duration = numpy.frombuffer(str[start:end], dtype=numpy.float32, count=length)
+      start = end
+      end += 4
+      (self.traj_timeout,) = _get_struct_f().unpack(str[start:end])
       self.start_time.canon()
       return self
     except struct.error as e:
@@ -239,6 +253,12 @@ _struct_I = genpy.struct_I
 def _get_struct_I():
     global _struct_I
     return _struct_I
+_struct_f = None
+def _get_struct_f():
+    global _struct_f
+    if _struct_f is None:
+        _struct_f = struct.Struct("<f")
+    return _struct_f
 _struct_hi2IB = None
 def _get_struct_hi2IB():
     global _struct_hi2IB

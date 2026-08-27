@@ -15,4 +15,6 @@
           COEF_Z
           DURATION-VAL
           DURATION
+          TRAJ_TIMEOUT-VAL
+          TRAJ_TIMEOUT
 ))

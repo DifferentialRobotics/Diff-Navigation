@@ -1,0 +1,202 @@
+<launch>
+    <arg name="map_size_x" value="50.0"/>
+    <arg name="map_size_y" value="50.0"/>
+    <arg name="map_size_z" value="3.0"/>
+
+    <!-- marsim 参数 -->
+    <arg name="lidar_roll" default="0.0"/>
+    <arg name="lidar_pitch" default="$(eval 15 * 3.1415926 / 180.0)"/>
+    <arg name="use_gpu_" value="true"/>
+    <arg name="drone_num" value="5"/>
+    <arg name="map_name" default="$(find map_generator)/resource/cloud3.pcd"/>
+    <arg name="downsample_resolution" value="0.1"/>
+    <arg name="use_uav_extra_model" value="1"/>
+    <arg name="map_offset_x" value="0.0"/>
+    <arg name="map_offset_y" value="0.0"/>
+    <arg name="map_offset_z" value="0.0"/>
+    <arg name="init_yaw_" default="0.0"/>
+
+    <!-- swarm topic transmitter bridge -->
+    <include file="$(find swarm_bridge)/launch/bridge_udp.launch">
+        <arg name="drone_id" value="999"/>
+        <arg name="broadcast_ip" value="127.0.0.255"/>
+    </include>
+
+    <node pkg="map_generator" name="map_pub" type="map_pub" output="screen"
+          args="$(arg map_name)">
+        <param name="add_boundary" value="0"/>
+        <param name="is_bridge" value="0"/>
+        <param name="downsample_res" value="$(arg downsample_resolution)"/>
+        <param name="map_offset_x" value="$(arg map_offset_x)"/>
+        <param name="map_offset_y" value="$(arg map_offset_y)"/>
+        <param name="map_offset_z" value="$(arg map_offset_z)"/>
+    </node>
+
+    <!-- ==================== 无人机 0 : Path 1 ==================== -->
+    <include file="$(find diff_planner)/launch/include/run_swarm_drone.xml">
+        <arg name="drone_id" value="0"/>
+        <arg name="init_x" value="0.0"/>
+        <arg name="init_y" value="0.0"/>
+        <arg name="init_z" value="2.5"/>
+        <arg name="target0_x" value="12.0"/>
+        <arg name="target0_y" value="0.0"/>
+        <arg name="target0_z" value="2.5"/>
+        <arg name="target1_x" value="12.0"/>
+        <arg name="target1_y" value="-30.0"/>
+        <arg name="target1_z" value="2.5"/>
+        <arg name="target2_x" value="-8.0"/>
+        <arg name="target2_y" value="-30.0"/>
+        <arg name="target2_z" value="2.5"/>
+        <arg name="target3_x" value="-3.150541"/>
+        <arg name="target3_y" value="-0.300174"/>
+        <arg name="target3_z" value="2.526682"/>
+        <arg name="map_size_x" value="$(arg map_size_x)"/>
+        <arg name="map_size_y" value="$(arg map_size_y)"/>
+        <arg name="map_size_z" value="$(arg map_size_z)"/>
+        <arg name="drone_num" value="$(arg drone_num)"/>
+        <arg name="map_name" value="$(arg map_name)"/>
+        <arg name="downsample_resolution" value="$(arg downsample_resolution)"/>
+        <arg name="use_gpu" value="$(arg use_gpu_)"/>
+        <arg name="use_uav_extra_model" value="$(arg use_uav_extra_model)"/>
+        <arg name="lidar_roll" value="$(arg lidar_roll)"/>
+        <arg name="lidar_pitch" value="$(arg lidar_pitch)"/>
+        <arg name="map_offset_x" value="$(arg map_offset_x)"/>
+        <arg name="map_offset_y" value="$(arg map_offset_y)"/>
+        <arg name="map_offset_z" value="$(arg map_offset_z)"/>
+        <arg name="init_yaw" value="$(arg init_yaw_)"/>
+    </include>
+
+    <include file="$(find diff_planner)/launch/include/run_swarm_drone.xml">
+        <arg name="drone_id" value="1"/>
+        <arg name="init_x" value="0.0"/>
+        <arg name="init_y" value="2.0"/>
+        <arg name="init_z" value="2.5"/>
+        <arg name="target0_x" value="12.0"/>
+        <arg name="target0_y" value="0.0"/>
+        <arg name="target0_z" value="2.5"/>
+        <arg name="target1_x" value="12.0"/>
+        <arg name="target1_y" value="-30.0"/>
+        <arg name="target1_z" value="2.5"/>
+        <arg name="target2_x" value="-8.0"/>
+        <arg name="target2_y" value="-30.0"/>
+        <arg name="target2_z" value="2.5"/>
+        <arg name="target3_x" value="-3.309645"/>
+        <arg name="target3_y" value="1.917179"/>
+        <arg name="target3_z" value="2.408286"/>
+        <arg name="map_size_x" value="$(arg map_size_x)"/>
+        <arg name="map_size_y" value="$(arg map_size_y)"/>
+        <arg name="map_size_z" value="$(arg map_size_z)"/>
+        <arg name="drone_num" value="$(arg drone_num)"/>
+        <arg name="map_name" value="$(arg map_name)"/>
+        <arg name="downsample_resolution" value="$(arg downsample_resolution)"/>
+        <arg name="use_gpu" value="$(arg use_gpu_)"/>
+        <arg name="use_uav_extra_model" value="$(arg use_uav_extra_model)"/>
+        <arg name="lidar_roll" value="$(arg lidar_roll)"/>
+        <arg name="lidar_pitch" value="$(arg lidar_pitch)"/>
+        <arg name="map_offset_x" value="$(arg map_offset_x)"/>
+        <arg name="map_offset_y" value="$(arg map_offset_y)"/>
+        <arg name="map_offset_z" value="$(arg map_offset_z)"/>
+        <arg name="init_yaw" value="$(arg init_yaw_)"/>
+    </include>
+
+    <include file="$(find diff_planner)/launch/include/run_swarm_drone.xml">
+        <arg name="drone_id" value="2"/>
+        <arg name="init_x" value="0.0"/>
+        <arg name="init_y" value="-2.0"/>
+        <arg name="init_z" value="2.5"/>
+        <arg name="target0_x" value="12.0"/>
+        <arg name="target0_y" value="0.0"/>
+        <arg name="target0_z" value="2.5"/>
+        <arg name="target1_x" value="12.0"/>
+        <arg name="target1_y" value="-30.0"/>
+        <arg name="target1_z" value="2.5"/>
+        <arg name="target2_x" value="-8.0"/>
+        <arg name="target2_y" value="-30.0"/>
+        <arg name="target2_z" value="2.5"/>
+        <arg name="target3_x" value="-2.936907"/>
+        <arg name="target3_y" value="-2.010280"/>
+        <arg name="target3_z" value="2.504277"/>
+        <arg name="map_size_x" value="$(arg map_size_x)"/>
+        <arg name="map_size_y" value="$(arg map_size_y)"/>
+        <arg name="map_size_z" value="$(arg map_size_z)"/>
+        <arg name="drone_num" value="$(arg drone_num)"/>
+        <arg name="map_name" value="$(arg map_name)"/>
+        <arg name="downsample_resolution" value="$(arg downsample_resolution)"/>
+        <arg name="use_gpu" value="$(arg use_gpu_)"/>
+        <arg name="use_uav_extra_model" value="$(arg use_uav_extra_model)"/>
+        <arg name="lidar_roll" value="$(arg lidar_roll)"/>
+        <arg name="lidar_pitch" value="$(arg lidar_pitch)"/>
+        <arg name="map_offset_x" value="$(arg map_offset_x)"/>
+        <arg name="map_offset_y" value="$(arg map_offset_y)"/>
+        <arg name="map_offset_z" value="$(arg map_offset_z)"/>
+        <arg name="init_yaw" value="$(arg init_yaw_)"/>
+    </include>
+
+    <include file="$(find diff_planner)/launch/include/run_swarm_drone.xml">
+        <arg name="drone_id" value="3"/>
+        <arg name="init_x" value="-2.0"/>
+        <arg name="init_y" value="1.0"/>
+        <arg name="init_z" value="2.5"/>
+        <arg name="target0_x" value="12.0"/>
+        <arg name="target0_y" value="0.0"/>
+        <arg name="target0_z" value="2.5"/>
+        <arg name="target1_x" value="12.0"/>
+        <arg name="target1_y" value="-30.0"/>
+        <arg name="target1_z" value="2.5"/>
+        <arg name="target2_x" value="-8.0"/>
+        <arg name="target2_y" value="-30.0"/>
+        <arg name="target2_z" value="2.5"/>
+        <arg name="target3_x" value="-8.0"/>
+        <arg name="target3_y" value="1.0"/>
+        <arg name="target3_z" value="2.5"/>
+        <arg name="map_size_x" value="$(arg map_size_x)"/>
+        <arg name="map_size_y" value="$(arg map_size_y)"/>
+        <arg name="map_size_z" value="$(arg map_size_z)"/>
+        <arg name="drone_num" value="$(arg drone_num)"/>
+        <arg name="map_name" value="$(arg map_name)"/>
+        <arg name="downsample_resolution" value="$(arg downsample_resolution)"/>
+        <arg name="use_gpu" value="$(arg use_gpu_)"/>
+        <arg name="use_uav_extra_model" value="$(arg use_uav_extra_model)"/>
+        <arg name="lidar_roll" value="$(arg lidar_roll)"/>
+        <arg name="lidar_pitch" value="$(arg lidar_pitch)"/>
+        <arg name="map_offset_x" value="$(arg map_offset_x)"/>
+        <arg name="map_offset_y" value="$(arg map_offset_y)"/>
+        <arg name="map_offset_z" value="$(arg map_offset_z)"/>
+        <arg name="init_yaw" value="$(arg init_yaw_)"/>
+    </include>
+
+    <include file="$(find diff_planner)/launch/include/run_swarm_drone.xml">
+        <arg name="drone_id" value="4"/>
+        <arg name="init_x" value="-2.0"/>
+        <arg name="init_y" value="-1.0"/>
+        <arg name="init_z" value="2.5"/>
+        <arg name="target0_x" value="12.0"/>
+        <arg name="target0_y" value="0.0"/>
+        <arg name="target0_z" value="2.5"/>
+        <arg name="target1_x" value="12.0"/>
+        <arg name="target1_y" value="-30.0"/>
+        <arg name="target1_z" value="2.5"/>
+        <arg name="target2_x" value="-8.0"/>
+        <arg name="target2_y" value="-30.0"/>
+        <arg name="target2_z" value="2.5"/>
+        <arg name="target3_x" value="-8.0"/>
+        <arg name="target3_y" value="-1.5"/>
+        <arg name="target3_z" value="2.5"/>
+        <arg name="map_size_x" value="$(arg map_size_x)"/>
+        <arg name="map_size_y" value="$(arg map_size_y)"/>
+        <arg name="map_size_z" value="$(arg map_size_z)"/>
+        <arg name="drone_num" value="$(arg drone_num)"/>
+        <arg name="map_name" value="$(arg map_name)"/>
+        <arg name="downsample_resolution" value="$(arg downsample_resolution)"/>
+        <arg name="use_gpu" value="$(arg use_gpu_)"/>
+        <arg name="use_uav_extra_model" value="$(arg use_uav_extra_model)"/>
+        <arg name="lidar_roll" value="$(arg lidar_roll)"/>
+        <arg name="lidar_pitch" value="$(arg lidar_pitch)"/>
+        <arg name="map_offset_x" value="$(arg map_offset_x)"/>
+        <arg name="map_offset_y" value="$(arg map_offset_y)"/>
+        <arg name="map_offset_z" value="$(arg map_offset_z)"/>
+        <arg name="init_yaw" value="$(arg init_yaw_)"/>
+    </include> 
+
+    <node name="rviz" pkg="rviz" type="rviz" args="-d $(find diff_planner)/launch/include/sim.rviz" required="true"/>
+</launch>

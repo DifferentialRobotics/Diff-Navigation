@@ -26,6 +26,7 @@ class PolyTraj {
       this.coef_y = null;
       this.coef_z = null;
       this.duration = null;
+      this.traj_timeout = null;
     }
     else {
       if (initObj.hasOwnProperty('drone_id')) {
@@ -76,6 +77,12 @@ class PolyTraj {
       else {
         this.duration = [];
       }
+      if (initObj.hasOwnProperty('traj_timeout')) {
+        this.traj_timeout = initObj.traj_timeout
+      }
+      else {
+        this.traj_timeout = 0.0;
+      }
     }
   }
 
@@ -97,6 +104,8 @@ class PolyTraj {
     bufferOffset = _arraySerializer.float32(obj.coef_z, buffer, bufferOffset, null);
     // Serialize message field [duration]
     bufferOffset = _arraySerializer.float32(obj.duration, buffer, bufferOffset, null);
+    // Serialize message field [traj_timeout]
+    bufferOffset = _serializer.float32(obj.traj_timeout, buffer, bufferOffset);
     return bufferOffset;
   }
 
@@ -120,6 +129,8 @@ class PolyTraj {
     data.coef_z = _arrayDeserializer.float32(buffer, bufferOffset, null)
     // Deserialize message field [duration]
     data.duration = _arrayDeserializer.float32(buffer, bufferOffset, null)
+    // Deserialize message field [traj_timeout]
+    data.traj_timeout = _deserializer.float32(buffer, bufferOffset);
     return data;
   }
 
@@ -129,7 +140,7 @@ class PolyTraj {
     length += 4 * object.coef_y.length;
     length += 4 * object.coef_z.length;
     length += 4 * object.duration.length;
-    return length + 31;
+    return length + 35;
   }
 
   static datatype() {
@@ -139,7 +150,7 @@ class PolyTraj {
 
   static md5sum() {
     //Returns md5sum for a message object
-    return '7d47340fc475c0357eff322fb6ab494d';
+    return '5ab2d87dbf376e62d1d9dcaa042c72cd';
   }
 
   static messageDefinition() {
@@ -154,6 +165,7 @@ class PolyTraj {
     float32[] coef_y
     float32[] coef_z
     float32[] duration
+    float32 traj_timeout
     
     `;
   }
@@ -218,6 +230,13 @@ class PolyTraj {
     }
     else {
       resolved.duration = []
+    }
+
+    if (msg.traj_timeout !== undefined) {
+      resolved.traj_timeout = msg.traj_timeout;
+    }
+    else {
+      resolved.traj_timeout = 0.0
     }
 
     return resolved;

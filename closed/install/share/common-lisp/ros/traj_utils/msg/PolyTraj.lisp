@@ -46,7 +46,12 @@
     :reader duration
     :initarg :duration
     :type (cl:vector cl:float)
-   :initform (cl:make-array 0 :element-type 'cl:float :initial-element 0.0)))
+   :initform (cl:make-array 0 :element-type 'cl:float :initial-element 0.0))
+   (traj_timeout
+    :reader traj_timeout
+    :initarg :traj_timeout
+    :type cl:float
+    :initform 0.0))
 )
 
 (cl:defclass PolyTraj (<PolyTraj>)
@@ -96,6 +101,11 @@
 (cl:defmethod duration-val ((m <PolyTraj>))
   (roslisp-msg-protocol:msg-deprecation-warning "Using old-style slot reader traj_utils-msg:duration-val is deprecated.  Use traj_utils-msg:duration instead.")
   (duration m))
+
+(cl:ensure-generic-function 'traj_timeout-val :lambda-list '(m))
+(cl:defmethod traj_timeout-val ((m <PolyTraj>))
+  (roslisp-msg-protocol:msg-deprecation-warning "Using old-style slot reader traj_utils-msg:traj_timeout-val is deprecated.  Use traj_utils-msg:traj_timeout instead.")
+  (traj_timeout m))
 (cl:defmethod roslisp-msg-protocol:serialize ((msg <PolyTraj>) ostream)
   "Serializes a message object of type '<PolyTraj>"
   (cl:let* ((signed (cl:slot-value msg 'drone_id)) (unsigned (cl:if (cl:< signed 0) (cl:+ signed 65536) signed)))
@@ -163,6 +173,11 @@
     (cl:write-byte (cl:ldb (cl:byte 8 16) bits) ostream)
     (cl:write-byte (cl:ldb (cl:byte 8 24) bits) ostream)))
    (cl:slot-value msg 'duration))
+  (cl:let ((bits (roslisp-utils:encode-single-float-bits (cl:slot-value msg 'traj_timeout))))
+    (cl:write-byte (cl:ldb (cl:byte 8 0) bits) ostream)
+    (cl:write-byte (cl:ldb (cl:byte 8 8) bits) ostream)
+    (cl:write-byte (cl:ldb (cl:byte 8 16) bits) ostream)
+    (cl:write-byte (cl:ldb (cl:byte 8 24) bits) ostream))
 )
 (cl:defmethod roslisp-msg-protocol:deserialize ((msg <PolyTraj>) istream)
   "Deserializes a message object of type '<PolyTraj>"
@@ -243,6 +258,12 @@
       (cl:setf (cl:ldb (cl:byte 8 16) bits) (cl:read-byte istream))
       (cl:setf (cl:ldb (cl:byte 8 24) bits) (cl:read-byte istream))
     (cl:setf (cl:aref vals i) (roslisp-utils:decode-single-float-bits bits))))))
+    (cl:let ((bits 0))
+      (cl:setf (cl:ldb (cl:byte 8 0) bits) (cl:read-byte istream))
+      (cl:setf (cl:ldb (cl:byte 8 8) bits) (cl:read-byte istream))
+      (cl:setf (cl:ldb (cl:byte 8 16) bits) (cl:read-byte istream))
+      (cl:setf (cl:ldb (cl:byte 8 24) bits) (cl:read-byte istream))
+    (cl:setf (cl:slot-value msg 'traj_timeout) (roslisp-utils:decode-single-float-bits bits)))
   msg
 )
 (cl:defmethod roslisp-msg-protocol:ros-datatype ((msg (cl:eql '<PolyTraj>)))
@@ -253,16 +274,16 @@
   "traj_utils/PolyTraj")
 (cl:defmethod roslisp-msg-protocol:md5sum ((type (cl:eql '<PolyTraj>)))
   "Returns md5sum for a message object of type '<PolyTraj>"
-  "7d47340fc475c0357eff322fb6ab494d")
+  "5ab2d87dbf376e62d1d9dcaa042c72cd")
 (cl:defmethod roslisp-msg-protocol:md5sum ((type (cl:eql 'PolyTraj)))
   "Returns md5sum for a message object of type 'PolyTraj"
-  "7d47340fc475c0357eff322fb6ab494d")
+  "5ab2d87dbf376e62d1d9dcaa042c72cd")
 (cl:defmethod roslisp-msg-protocol:message-definition ((type (cl:eql '<PolyTraj>)))
   "Returns full string definition for message of type '<PolyTraj>"
-  (cl:format cl:nil "int16 drone_id~%int32 traj_id~%time start_time~%~%uint8 order~%float32[] coef_x~%float32[] coef_y~%float32[] coef_z~%float32[] duration~%~%~%"))
+  (cl:format cl:nil "int16 drone_id~%int32 traj_id~%time start_time~%~%uint8 order~%float32[] coef_x~%float32[] coef_y~%float32[] coef_z~%float32[] duration~%float32 traj_timeout~%~%~%"))
 (cl:defmethod roslisp-msg-protocol:message-definition ((type (cl:eql 'PolyTraj)))
   "Returns full string definition for message of type 'PolyTraj"
-  (cl:format cl:nil "int16 drone_id~%int32 traj_id~%time start_time~%~%uint8 order~%float32[] coef_x~%float32[] coef_y~%float32[] coef_z~%float32[] duration~%~%~%"))
+  (cl:format cl:nil "int16 drone_id~%int32 traj_id~%time start_time~%~%uint8 order~%float32[] coef_x~%float32[] coef_y~%float32[] coef_z~%float32[] duration~%float32 traj_timeout~%~%~%"))
 (cl:defmethod roslisp-msg-protocol:serialization-length ((msg <PolyTraj>))
   (cl:+ 0
      2
@@ -273,6 +294,7 @@
      4 (cl:reduce #'cl:+ (cl:slot-value msg 'coef_y) :key #'(cl:lambda (ele) (cl:declare (cl:ignorable ele)) (cl:+ 4)))
      4 (cl:reduce #'cl:+ (cl:slot-value msg 'coef_z) :key #'(cl:lambda (ele) (cl:declare (cl:ignorable ele)) (cl:+ 4)))
      4 (cl:reduce #'cl:+ (cl:slot-value msg 'duration) :key #'(cl:lambda (ele) (cl:declare (cl:ignorable ele)) (cl:+ 4)))
+     4
 ))
 (cl:defmethod roslisp-msg-protocol:ros-message-to-list ((msg <PolyTraj>))
   "Converts a ROS message object to a list"
@@ -285,4 +307,5 @@
     (cl:cons ':coef_y (coef_y msg))
     (cl:cons ':coef_z (coef_z msg))
     (cl:cons ':duration (duration msg))
+    (cl:cons ':traj_timeout (traj_timeout msg))
 ))

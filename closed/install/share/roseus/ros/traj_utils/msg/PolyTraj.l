@@ -14,7 +14,7 @@
 
 (defclass traj_utils::PolyTraj
   :super ros::object
-  :slots (_drone_id _traj_id _start_time _order _coef_x _coef_y _coef_z _duration ))
+  :slots (_drone_id _traj_id _start_time _order _coef_x _coef_y _coef_z _duration _traj_timeout ))
 
 (defmethod traj_utils::PolyTraj
   (:init
@@ -27,6 +27,7 @@
     ((:coef_y __coef_y) (make-array 0 :initial-element 0.0 :element-type :float))
     ((:coef_z __coef_z) (make-array 0 :initial-element 0.0 :element-type :float))
     ((:duration __duration) (make-array 0 :initial-element 0.0 :element-type :float))
+    ((:traj_timeout __traj_timeout) 0.0)
     )
    (send-super :init)
    (setq _drone_id (round __drone_id))
@@ -37,6 +38,7 @@
    (setq _coef_y __coef_y)
    (setq _coef_z __coef_z)
    (setq _duration __duration)
+   (setq _traj_timeout (float __traj_timeout))
    self)
   (:drone_id
    (&optional __drone_id)
@@ -62,6 +64,9 @@
   (:duration
    (&optional __duration)
    (if __duration (setq _duration __duration)) _duration)
+  (:traj_timeout
+   (&optional __traj_timeout)
+   (if __traj_timeout (setq _traj_timeout __traj_timeout)) _traj_timeout)
   (:serialization-length
    ()
    (+
@@ -81,6 +86,8 @@
     (* 4    (length _coef_z)) 4
     ;; float32[] _duration
     (* 4    (length _duration)) 4
+    ;; float32 _traj_timeout
+    4
     ))
   (:serialize
    (&optional strm)
@@ -114,6 +121,8 @@
      (dotimes (i (length _duration))
        (sys::poke (elt _duration i) (send s :buffer) (send s :count) :float) (incf (stream-count s) 4)
        )
+     ;; float32 _traj_timeout
+       (sys::poke _traj_timeout (send s :buffer) (send s :count) :float) (incf (stream-count s) 4)
      ;;
      (if (null strm) (get-output-stream-string s))))
   (:deserialize
@@ -154,11 +163,13 @@
      (dotimes (i n)
      (setf (elt _duration i) (sys::peek buf ptr- :float)) (incf ptr- 4)
      ))
+   ;; float32 _traj_timeout
+     (setq _traj_timeout (sys::peek buf ptr- :float)) (incf ptr- 4)
    ;;
    self)
   )
 
-(setf (get traj_utils::PolyTraj :md5sum-) "7d47340fc475c0357eff322fb6ab494d")
+(setf (get traj_utils::PolyTraj :md5sum-) "5ab2d87dbf376e62d1d9dcaa042c72cd")
 (setf (get traj_utils::PolyTraj :datatype-) "traj_utils/PolyTraj")
 (setf (get traj_utils::PolyTraj :definition-)
       "int16 drone_id
@@ -170,11 +181,12 @@ float32[] coef_x
 float32[] coef_y
 float32[] coef_z
 float32[] duration
+float32 traj_timeout
 
 ")
 
 
 
-(provide :traj_utils/PolyTraj "7d47340fc475c0357eff322fb6ab494d")
+(provide :traj_utils/PolyTraj "5ab2d87dbf376e62d1d9dcaa042c72cd")
 
 

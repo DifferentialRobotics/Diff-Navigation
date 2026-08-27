@@ -60,6 +60,12 @@
         <!-- Enable stuck detection mechanism to handle deadlock situations -->
         <param name="fsm/enable_stuck_detect" value="false"/>
         <param name="fsm/mapping_only" value="false"/> 
+        <!-- flight_type=4: keep the batch global trajectory close to the user polyline -->
+        <param name="fsm/batch_shape_sample_spacing" value="2.0" type="double"/>
+        <param name="fsm/batch_shape_tolerance" value="0.8" type="double"/>
+        <param name="fsm/batch_corner_time_scale" value="1.5" type="double"/>
+        <param name="fsm/batch_max_global_pieces" value="80" type="int"/>
+        <param name="fsm/batch_shape_refine_attempts" value="3" type="int"/>
         <param name="fsm/waypoint_num" value="$(arg point_num)" type="int"/>
         <param name="fsm/waypoint0_x" value="$(arg point0_x)" type="double"/>
         <param name="fsm/waypoint0_y" value="$(arg point0_y)" type="double"/>
@@ -179,4 +185,3 @@
         <param name="optimization/record_opt" value="true"/>
     </node>
 </launch>
-

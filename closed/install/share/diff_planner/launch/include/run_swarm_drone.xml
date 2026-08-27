@@ -6,6 +6,15 @@
     <arg name="target0_x"/>
     <arg name="target0_y"/>
     <arg name="target0_z"/>
+    <arg name="target1_x"/>
+    <arg name="target1_y"/>
+    <arg name="target1_z"/>
+    <arg name="target2_x"/>
+    <arg name="target2_y"/>
+    <arg name="target2_z"/>
+    <arg name="target3_x"/>
+    <arg name="target3_y"/>
+    <arg name="target3_z"/>
     <arg name="map_size_x"/>
     <arg name="map_size_y"/>
     <arg name="map_size_z"/>
@@ -26,6 +35,15 @@
         <arg name="target0_x" value="$(arg target0_x)"/>
         <arg name="target0_y" value="$(arg target0_y)"/>
         <arg name="target0_z" value="$(arg target0_z)"/>
+        <arg name="target1_x" value="$(arg target1_x)"/>
+        <arg name="target1_y" value="$(arg target1_y)"/>
+        <arg name="target1_z" value="$(arg target1_z)"/>
+        <arg name="target2_x" value="$(arg target2_x)"/>
+        <arg name="target2_y" value="$(arg target2_y)"/>
+        <arg name="target2_z" value="$(arg target2_z)"/>
+        <arg name="target3_x" value="$(arg target3_x)"/>
+        <arg name="target3_y" value="$(arg target3_y)"/>
+        <arg name="target3_z" value="$(arg target3_z)"/>
         <arg name="map_size_x" value="$(arg map_size_x)"/>
         <arg name="map_size_y" value="$(arg map_size_y)"/>
         <arg name="map_size_z" value="$(arg map_size_z)"/>
