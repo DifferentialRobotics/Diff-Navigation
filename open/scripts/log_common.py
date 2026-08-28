@@ -16,7 +16,8 @@ from collections import deque
 # ============================================================================
 
 def _get_project_root():
-    return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    # 脚本位于 open/scripts，项目根目录在 open 的上一级。
+    return os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
 def load_navigation_config():

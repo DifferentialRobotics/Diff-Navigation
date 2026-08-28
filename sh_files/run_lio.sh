@@ -18,5 +18,6 @@ rosrun mavros mavcmd long 511 105 5000 0 0 0 0 0 & sleep 1;
 rosrun mavros mavcmd long 511 31 5000 0 0 0 0 0 & sleep 1;
 roslaunch faster_lio mapping_mid360.launch & sleep 5;
 roslaunch ekf ekf_lidar.launch & sleep 5;
-roslaunch diff_planner exp_rviz.launch & sleep 1;
+roslaunch diff_planner run_lio_rviz.launch & sleep 1;
+python3 "$OPEN_DIR/scripts/monitor_dashboard.py" lio & sleep 1;
 wait;

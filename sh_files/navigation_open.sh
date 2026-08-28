@@ -13,6 +13,9 @@ SCRIPTS_DIR="$OPEN_DIR/scripts"
 source /opt/ros/noetic/setup.zsh
 source "$SETUP_FILE"
 
+# --- 版本标识，用于日志包命名 ---
+export DIFF_NAV_EDITION="open"
+
 # --- 飞行日志 ---
 LOGGER_PID=""
 LOGGER_ENABLED=$(python3 "$SCRIPTS_DIR/generate_configs.py" logger)
@@ -62,7 +65,7 @@ if [ "$LOGGER_ENABLED" = "true" ]; then
     python3 "$SCRIPTS_DIR/flight_logger.py" &
     LOGGER_PID=$!
     # 轮询等待 logger 初始化完成 (ROS 发现话题最多10秒, 等待最多20秒)
-    LOG_STATE_FILE="$OPEN_DIR/logs/.flight_logger_state.json"
+    LOG_STATE_FILE="$PROJECT_DIR/logs/.flight_logger_state.json"
     for i in {1..40}; do
         if [ -f "$LOG_STATE_FILE" ]; then
             LOG_SESSION_PATH=$(python3 -c "import json; print(json.load(open('$LOG_STATE_FILE')).get('session_path',''))" 2>/dev/null || echo "")

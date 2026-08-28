@@ -14,10 +14,10 @@ import sys
 import os
 import yaml
 
-CONFIG_PATH = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-    'config', 'navigation_config.yaml'
-)
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+OPEN_DIR = os.path.dirname(SCRIPT_DIR)
+PROJECT_ROOT = os.path.dirname(OPEN_DIR)
+CONFIG_PATH = os.path.join(PROJECT_ROOT, 'config', 'navigation_config.yaml')
 
 
 def get_value(config, key_path):
@@ -57,14 +57,18 @@ def main():
         # Output bash-compatible variable assignments
         fc = config.get('flight_control', {})
         pl = config.get('planner', {})
+        cp = config.get('closed_planner', {})
         mp = config.get('multipoint', {})
         lidar = config.get('lidar', {})
         monitor = config.get('monitor', {})
 
         print(f'TAKEOFF_HEIGHT={fc.get("takeoff_height", 0.8)}')
         print(f'TAKEOFF_LAND_SPEED={fc.get("takeoff_land_speed", 0.2)}')
+        print(f'MANUAL_CTRL_IN_BODY_FRAME={"true" if fc.get("manual_ctrl_in_body_frame", False) else "false"}')
         print(f'MAX_VEL={pl.get("max_vel", 1.5)}')
         print(f'MAX_ACC={pl.get("max_acc", 3.0)}')
+        print(f'CLOSED_MAX_VEL={cp.get("max_vel", 2.0)}')
+        print(f'CLOSED_MAX_ACC={cp.get("max_acc", 4.0)}')
         print(f'MAP_RESOLUTION={pl.get("map_resolution", 0.2)}')
         print(f'INFLATION_SIZE={pl.get("inflation_size", 0.4)}')
 

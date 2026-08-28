@@ -37,7 +37,16 @@ from log_common import (
     check_sticks_centered, get_hint,
 )
 
-LOC_MODE = detect_localization_mode()
+def _resolve_loc_mode():
+    env_mode = os.environ.get('DIFF_NAV_MONITOR_MODE')
+    if env_mode in ('lio', 'vio'):
+        return env_mode
+    if len(sys.argv) > 1 and sys.argv[1] in ('lio', 'vio'):
+        return sys.argv[1]
+    return detect_localization_mode()
+
+
+LOC_MODE = _resolve_loc_mode()
 VIRTUAL_CEIL, VIRTUAL_GROUND = get_safety_params()
 ODOM_TOPIC = get_odom_topic(LOC_MODE)
 MONITOR_TOPICS = get_monitor_topics(LOC_MODE)

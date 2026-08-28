@@ -14,6 +14,12 @@ INSTALL_DIR="$CLOSED_DIR/install"
 INSTALL_LIB="$INSTALL_DIR/lib"
 INSTALL_SHARE="$INSTALL_DIR/share"
 
+# --- 1.5 清理已从闭源源码移除的历史 multipoint 安装产物 ---------------------
+# multipoint 现统一由 open 工作空间提供；旧 install 若仍有残留会遮蔽 open 同名包。
+rm -rf -- "$INSTALL_SHARE/multipoint" \
+         "$INSTALL_LIB/multipoint" \
+         "$INSTALL_LIB/pkgconfig/multipoint.pc"
+
 # --- 1. 前提检查 -----------------------------------------------------------
 if [ ! -f "$CLOSED_DIR/devel/setup.zsh" ]; then
     echo "[错误] 未找到 closed 工作空间 devel 环境文件。"
@@ -26,7 +32,7 @@ if [ ! -d "$SRC_ROOT" ]; then
     exit 1
 fi
 
-# --- 2. 收集闭源包清单（按包名，兼容 user_command/multipoint 嵌套结构） ------
+# --- 2. 收集闭源包清单（按包名递归查找 package.xml） -------------------------
 # zsh 中变量不做单词拆分，用 ${(f)} 按换行拆分
 pkg_list=$(find "$SRC_ROOT" -name package.xml -exec grep -m1 '<name>' {} \; \
            | sed 's/.*<name>\([^<]*\)<\/name>.*/\1/')
@@ -65,5 +71,4 @@ fi
 
 echo "=============================================="
 echo "[完成] 闭源 install 空间补全完毕。"
-echo "       启动脚本: ./sh_files/run_single_lio_closed.sh"
 echo "=============================================="

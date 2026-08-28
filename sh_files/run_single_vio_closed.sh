@@ -1,6 +1,6 @@
 #!/bin/zsh
 # =============================================================================
-# VIO 单机导航启动脚本 —— 闭源版 diff_planner（算法部）
+# VIO 单机导航启动脚本 —— 闭源版 diff_planner
 # =============================================================================
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
@@ -13,8 +13,8 @@ CLOSED_SETUP="$CLOSED_DIR/install/setup.zsh"
 source /opt/ros/noetic/setup.zsh
 source "$OPEN_SETUP"
 source "$CLOSED_SETUP"
-# 闭源包来源校验（必须解析到 closed/install）
-for pkg in diff_planner multipoint; do
+# 闭源包来源校验：diff_planner 必须解析到 closed/install。
+for pkg in diff_planner; do
     pkg_path="$(rospack find "$pkg" 2>/dev/null)"
     case "$pkg_path" in
         "$CLOSED_DIR/install/"*) : ;;
@@ -24,6 +24,18 @@ for pkg in diff_planner multipoint; do
             ;;
     esac
 done
+
+# 共享包来源校验：multipoint 必须由 open 工作空间提供。
+multipoint_path="$(rospack find multipoint 2>/dev/null)"
+case "$multipoint_path" in
+    "$OPEN_DIR/devel/"*|"$OPEN_DIR/src/"*|"$OPEN_DIR/install/"*) : ;;
+    *)
+        echo "[错误] 包 'multipoint' 解析到 '$multipoint_path'，而非 open 工作空间！"
+        echo "       请确认 closed 安装空间已清理旧 multipoint，并由 open 提供该包。"
+        exit 1
+        ;;
+esac
+
 # VIO 版 launch 使用 $(env DRONE_ID)，未设置时 roslaunch 会报错退出
 export DRONE_ID="${DRONE_ID:-0}"
 

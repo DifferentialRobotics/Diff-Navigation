@@ -14,9 +14,10 @@ import yaml
 import tempfile
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-PROJECT_ROOT = os.path.dirname(SCRIPT_DIR)
+OPEN_DIR = os.path.dirname(SCRIPT_DIR)
+PROJECT_ROOT = os.path.dirname(OPEN_DIR)
 CONFIG_PATH = os.path.join(PROJECT_ROOT, 'config', 'navigation_config.yaml')
-SRC_DIR = os.path.join(PROJECT_ROOT, 'src')
+SRC_DIR = os.path.join(OPEN_DIR, 'src')
 
 # Track generated temp files for cleanup
 _temp_files = []
@@ -42,6 +43,8 @@ def generate_px4ctrl():
         px4_params.setdefault('auto_takeoff_land', {})['takeoff_height'] = fc['takeoff_height']
     if 'takeoff_land_speed' in fc:
         px4_params.setdefault('auto_takeoff_land', {})['takeoff_land_speed'] = fc['takeoff_land_speed']
+    if 'manual_ctrl_in_body_frame' in fc:
+        px4_params['manual_ctrl_in_body_frame'] = bool(fc['manual_ctrl_in_body_frame'])
     if 'mass' in fc:
         px4_params['mass'] = fc['mass']
     if 'gra' in fc:
@@ -93,13 +96,17 @@ def generate_planner_args():
     args.append(f'init_y:={pl.get("init_y", 0.0)}')
     args.append(f'init_z:={pl.get("init_z", 0.0)}')
 
-    cam = pl.get('camera', {})
-    if cam:
-        args.append(f'cx:={cam.get("cx", 319.3)}')
-        args.append(f'cy:={cam.get("cy", 239.1)}')
-        args.append(f'fx:={cam.get("fx", 386.3)}')
-        args.append(f'fy:={cam.get("fy", 386.3)}')
+    print(' '.join(args))
 
+
+def generate_closed_planner_args():
+    """Output roslaunch args for closed diff_planner (only user-facing speed/accel)."""
+    config = load_config()
+    cp = config.get('closed_planner', {})
+    args = [
+        f'max_vel:={cp.get("max_vel", 2.0)}',
+        f'max_acc:={cp.get("max_acc", 4.0)}',
+    ]
     print(' '.join(args))
 
 
@@ -173,7 +180,7 @@ def generate_logger_enabled():
 
 if __name__ == '__main__':
     if len(sys.argv) < 2:
-        print("Usage: generate_configs.py <px4ctrl|planner|multipoint|lidar|monitor|logger|loc_mode>", file=sys.stderr)
+        print("Usage: generate_configs.py <px4ctrl|planner|closed_planner|multipoint|lidar|monitor|logger|loc_mode>", file=sys.stderr)
         sys.exit(1)
 
     cmd = sys.argv[1]
@@ -181,6 +188,8 @@ if __name__ == '__main__':
         generate_px4ctrl()
     elif cmd == 'planner':
         generate_planner_args()
+    elif cmd == 'closed_planner':
+        generate_closed_planner_args()
     elif cmd == 'multipoint':
         generate_multipoint_args()
     elif cmd == 'lidar':
