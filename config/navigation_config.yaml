@@ -37,7 +37,7 @@ planner:
 multipoint:
   next_distance: 0.1                   # 到达判定距离 (m), 距目标点小于此值视为到达
   auto_planning: false                 # true：自动触发(1次8通: 起飞-巡航-自动降落)；false：手动触发(3次8通: 起飞-巡航-降落)
-  enable_yaw_align: true               # 是否启用 yaw 预对准 (飞行前先旋转朝向目标)
+  enable_yaw_align: false               # 是否启用 yaw 预对准 (飞行前先旋转朝向目标)
   yaw_align_thresh: 1.8                # yaw 预对准触发阈值 (rad)
   # 航点列表 (统一格式: [x, y, z, yaw, time])
   #   x, y, z  - 目标位置坐标 (m)
@@ -45,7 +45,7 @@ multipoint:
   #   time      - 到达后停留时间 (秒), 0 表示不停留
   #   最少只需写 [x, y, z] 三个值, yaw 默认 -100, time 默认 0
   points:
-    - [6.0, 1.0, 0.8, 0, 3]
+    - [5.0, 1.0, 0.8, 0, 3]
     - [2.2, 0.0, 0.8, -100, 0]
     - [0.8, -1.3, 0.8, -100, 0]
     - [0.0, 0.0, 0.8, 0, 0]
