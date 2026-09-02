@@ -16,8 +16,8 @@ from collections import deque
 # ============================================================================
 
 def _get_project_root():
-    # 脚本位于 open/scripts，项目根目录在 open 的上一级。
-    return os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    # 脚本位于项目根目录下的 scripts 文件夹。
+    return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def load_navigation_config():
@@ -79,10 +79,13 @@ def get_monitor_topics(loc_mode=None):
         ]
 
 
-def get_monitor_nodes(loc_mode=None):
+def get_monitor_nodes(loc_mode=None, profile='default'):
     """返回关键节点名列表"""
     if loc_mode is None:
         loc_mode = detect_localization_mode()
+
+    if profile == 'run_lio':
+        return ['mavros', 'laserMapping', 'ekf']
 
     if loc_mode == 'vio':
         return [
@@ -230,11 +233,19 @@ def check_sticks_centered(channels):
     )
 
 
-def get_hint(rc_text, fs_text, channels, px4_state):
+def get_hint(rc_text, fs_text, channels, px4_state, profile='default'):
     """根据遥控器状态和飞行状态组合返回 (提示文本, 颜色)"""
     sticks_centered = check_sticks_centered(channels)
     red = '#f38ba8'
     green = '#a6e3a1'
+
+    if profile == 'run_lio':
+        if rc_text in ('手动飞行-光流', '手动飞行-自稳'):
+            return ('雷达定位测试模式，当前为手动光流状态，仅用于观察定位。', '#f9e2af')
+        if rc_text == '机载控制-轨迹跟随':
+            return ('雷达定位测试模式，当前为机载控制状态。', green)
+        if rc_text == '急停':
+            return ('雷达定位测试模式，当前处于急停状态。', red)
 
     # 1. 急停 + 手动控制
     if rc_text == '急停' and fs_text == '手动控制':

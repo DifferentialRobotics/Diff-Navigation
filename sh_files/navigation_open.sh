@@ -7,7 +7,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
 OPEN_DIR="$PROJECT_DIR/open"
 SETUP_FILE="$OPEN_DIR/devel/setup.zsh"
-SCRIPTS_DIR="$OPEN_DIR/scripts"
+SCRIPTS_DIR="$PROJECT_DIR/scripts"
 
 
 source /opt/ros/noetic/setup.zsh

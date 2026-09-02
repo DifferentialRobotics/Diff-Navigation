@@ -47,10 +47,11 @@ def _resolve_loc_mode():
 
 
 LOC_MODE = _resolve_loc_mode()
+MONITOR_PROFILE = os.environ.get('DIFF_NAV_MONITOR_PROFILE', 'default')
 VIRTUAL_CEIL, VIRTUAL_GROUND = get_safety_params()
 ODOM_TOPIC = get_odom_topic(LOC_MODE)
 MONITOR_TOPICS = get_monitor_topics(LOC_MODE)
-MONITOR_NODES = get_monitor_nodes(LOC_MODE)
+MONITOR_NODES = get_monitor_nodes(LOC_MODE, MONITOR_PROFILE)
 
 
 # ============================================================================
@@ -337,6 +338,12 @@ class MonitorWindow(QMainWindow):
         self._last_odom_time = 0
         self._goal_z_safe = True
         self._goal_safety_msg = ""
+        self._last_mavros_mode = None
+        self._mavros_state_last_time = 0
+        self._prev_rc_text = None
+        self._rc_transition_locked = False
+        self._locked_rc_text = None
+        self._locked_rc_color = "#f38ba8"
 
         self._setup_ui()
         self._setup_threads()
@@ -527,6 +534,11 @@ class MonitorWindow(QMainWindow):
         self._topic_timeout_timer.timeout.connect(self._check_topic_timeout)
         self._topic_timeout_timer.start(1500)
 
+        # 遥控器状态轮询：即使中途上电/断电，也能自动刷新状态。
+        self._rc_poll_timer = QTimer()
+        self._rc_poll_timer.timeout.connect(self._refresh_rc_label)
+        self._rc_poll_timer.start(1000)
+
         self._log_event("监控面板已启动，等待 ROS 连接...")
 
     # ==================================================================
@@ -585,16 +597,24 @@ class MonitorWindow(QMainWindow):
     def _on_mavros_state(self, msg):
         try:
             status = None
+            mode = None
             if hasattr(msg, 'system_status'):
                 status = msg.system_status
             elif hasattr(msg, '_buff'):
                 try:
                     from mavros_msgs.msg import State
-                    status = State().deserialize(msg._buff).system_status
+                    state = State().deserialize(msg._buff)
+                    status = state.system_status
+                    mode = state.mode
                 except Exception:
                     pass
+            if hasattr(msg, 'mode'):
+                mode = msg.mode
             if status is not None:
                 self._armed = (status == 8)
+            if mode is not None:
+                self._last_mavros_mode = mode
+            self._mavros_state_last_time = time.time()
             self._update_rc_fs_hint()
         except Exception as e:
             print(f"[MONITOR] _on_mavros_state error: {e}", file=sys.stderr)
@@ -606,6 +626,61 @@ class MonitorWindow(QMainWindow):
             self._update_rc_fs_hint()
         except Exception as e:
             print(f"[MONITOR] _on_px4_state error: {e}", file=sys.stderr)
+
+    def _compute_rc_status(self):
+        """根据 /mavros/rc/in 和 /mavros/state 计算遥控器显示状态。"""
+        ch = getattr(self, '_last_rc_ch', None)
+        mavros_mode = getattr(self, '_last_mavros_mode', None)
+        mavros_state_last = getattr(self, '_mavros_state_last_time', 0)
+        now = time.time()
+        rc_last = self._ros_worker._topic_last_msg_time.get('/mavros/rc/in', 0)
+        rc_connected = rc_last > 0 and now - rc_last <= 2.0 and bool(ch)
+
+        if not rc_connected:
+            return "遥控器未连接", "#f38ba8"
+        if ch and len(ch) > 6 and ch[6] >= 1900:
+            return "急停", "#f38ba8"
+        if mavros_state_last > 0 and now - mavros_state_last > 2.0:
+            return "遥控器已断开", "#f38ba8"
+        if mavros_mode == "OFFBOARD":
+            return "机载控制-轨迹跟随", "#a6e3a1"
+        if mavros_mode == "POSCTL":
+            return "手动飞行-光流", "#f9e2af"
+        if mavros_mode == "STABILIZED":
+            return "手动飞行-自稳", "#f9e2af"
+        if mavros_mode is not None:
+            return f"未知模式({mavros_mode})", "#f38ba8"
+        return "未连接", "#f38ba8"
+
+    def _get_effective_rc_status(self):
+        """处理遥控器非法状态切换，并在触发后锁定状态。"""
+        if self._rc_transition_locked:
+            return self._locked_rc_text, self._locked_rc_color
+
+        rc_text, rc_color = self._compute_rc_status()
+        manual_states = {"手动飞行-光流", "手动飞行-自稳"}
+
+        if self._prev_rc_text in manual_states and rc_text == "机载控制-轨迹跟随":
+            self._rc_transition_locked = True
+            self._locked_rc_text = rc_text
+            self._locked_rc_color = "#a6e3a1"
+            self._hint_locked = True
+            self._locked_hint_text = "错误操控按键，请勿起飞，请确认遥控器通道无误后重启程序！"
+            return self._locked_rc_text, self._locked_rc_color
+
+        self._prev_rc_text = rc_text
+        return rc_text, rc_color
+
+    def _refresh_rc_label(self):
+        """只刷新遥控器状态标签，供轮询定时器调用。"""
+        if not hasattr(self, '_rc_label'):
+            return
+        rc_text, rc_color = self._get_effective_rc_status()
+        self._rc_label.setText(rc_text)
+        self._rc_label.setStyleSheet(
+            f"color: {rc_color}; font-family: Monospace; font-size: 14px; font-weight: bold;")
+        if self._rc_transition_locked:
+            self._update_rc_fs_hint()
 
     def _update_rc_fs_hint(self):
         """统一更新遥控器状态、飞行状态、提示词 (优先级: 健康 > 锁定 > 正常, 目标安全追加到末尾)"""
@@ -627,14 +702,8 @@ class MonitorWindow(QMainWindow):
         s = getattr(self, '_last_px4_state', 1)
         z = self._current_pos[2] if self._current_pos else 0.0
 
-        # ---- 遥控器状态 (RC channels) ----
-        # RC 超时检测: 2秒内未收到 /mavros/rc/in 消息, 判定遥控器断开
-        if getattr(self, '_rc_timeout', False):
-            rc_text, rc_color = "遥控器已断开", "#f38ba8"
-        elif ch:
-            rc_text, rc_color = parse_rc_state(ch)
-        else:
-            rc_text, rc_color = "未连接", "#f38ba8"
+        # ---- 遥控器/飞行模式状态 ----
+        rc_text, rc_color = self._get_effective_rc_status()
 
         self._rc_label.setText(rc_text)
         self._rc_label.setStyleSheet(f"color: {rc_color}; font-family: Monospace; font-size: 14px; font-weight: bold;")
@@ -658,7 +727,12 @@ class MonitorWindow(QMainWindow):
             return
 
         # ---- 提示词 (组合判断) ----
-        hint, hint_color = self._get_hint(rc_text, fs_text, ch, s)
+        # /mavros/state.mode 只给出粗略模式，这里映射回旧提示词兼容值。
+        hint_rc_text = {
+            "机载控制-轨迹跟随": "机载控制-跟随轨迹",
+            "手动飞行-自稳": "手动飞行-光流",
+        }.get(rc_text, rc_text)
+        hint, hint_color = self._get_hint(hint_rc_text, fs_text, ch, s)
         if not self._goal_z_safe:
             hint = f"{hint} {self._goal_safety_msg}"
             hint_color = "#f38ba8"
@@ -688,7 +762,7 @@ class MonitorWindow(QMainWindow):
         return False
 
     def _get_hint(self, rc_text, fs_text, ch, px4_state):
-        hint_text, hint_color = get_hint(rc_text, fs_text, ch, px4_state)
+        hint_text, hint_color = get_hint(rc_text, fs_text, ch, px4_state, MONITOR_PROFILE)
         # 如果返回的是最终状态 (提示11), 锁定提示
         if '状态异常' in hint_text:
             self._hint_locked = True

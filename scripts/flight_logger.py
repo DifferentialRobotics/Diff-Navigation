@@ -29,7 +29,6 @@ from collections import deque
 # --- 将项目 scripts 目录加入 path, 以便 import log_common ---
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.dirname(SCRIPT_DIR)
-REPO_ROOT = os.path.dirname(PROJECT_ROOT)
 sys.path.insert(0, SCRIPT_DIR)
 
 from log_common import (
@@ -41,7 +40,7 @@ from log_common import (
 # ============================================================================
 # 路径常量
 # ============================================================================
-LOGS_ROOT = os.path.join(REPO_ROOT, 'logs')
+LOGS_ROOT = os.path.join(PROJECT_ROOT, 'logs')
 PID_FILE = os.path.join(LOGS_ROOT, '.flight_logger.pid')
 STATE_FILE = os.path.join(LOGS_ROOT, '.flight_logger_state.json')
 
@@ -229,7 +228,7 @@ class MetadataWriter:
             meta['git_dirty'] = None
 
         # 配置快照
-        config_path = os.path.join(REPO_ROOT, 'config', 'navigation_config.yaml')
+        config_path = os.path.join(PROJECT_ROOT, 'config', 'navigation_config.yaml')
         if os.path.exists(config_path):
             try:
                 meta['config_file'] = 'navigation_config.yaml'
@@ -287,7 +286,7 @@ class MetadataWriter:
     @staticmethod
     def save_config_snapshot(session_path):
         """保存当前配置文件的快照"""
-        config_path = os.path.join(REPO_ROOT, 'config', 'navigation_config.yaml')
+        config_path = os.path.join(PROJECT_ROOT, 'config', 'navigation_config.yaml')
         if os.path.exists(config_path):
             dst = os.path.join(session_path, 'config_snapshot.yaml')
             shutil.copy2(config_path, dst)
@@ -889,4 +888,3 @@ def main():
 
 if __name__ == '__main__':
     main()
-

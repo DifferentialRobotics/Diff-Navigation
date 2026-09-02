@@ -18,5 +18,5 @@ rosrun mavros mavcmd long 511 31 5000 0 0 0 0 0 & sleep 1;
 roslaunch realsense2_camera rs_camera.launch & sleep 10;
 roslaunch vins vins_d435.launch & sleep 5;
 roslaunch diff_planner exp_rviz.launch & sleep 1;
-python3 "$OPEN_DIR/scripts/monitor_dashboard.py" vio & sleep 1;
+python3 "$PROJECT_DIR/scripts/monitor_dashboard.py" vio & sleep 1;
 wait;

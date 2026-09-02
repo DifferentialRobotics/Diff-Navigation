@@ -14,7 +14,7 @@ OPEN_DIR="$PROJECT_DIR/open"
 CLOSED_DIR="$PROJECT_DIR/closed"
 OPEN_SETUP="$OPEN_DIR/devel/setup.zsh"
 CLOSED_SETUP="$CLOSED_DIR/install/setup.zsh"
-SCRIPTS_DIR="$OPEN_DIR/scripts"
+SCRIPTS_DIR="$PROJECT_DIR/scripts"
 
 source /opt/ros/noetic/setup.zsh
 source "$OPEN_SETUP"

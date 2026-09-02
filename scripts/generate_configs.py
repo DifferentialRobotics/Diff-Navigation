@@ -14,8 +14,8 @@ import yaml
 import tempfile
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-OPEN_DIR = os.path.dirname(SCRIPT_DIR)
-PROJECT_ROOT = os.path.dirname(OPEN_DIR)
+PROJECT_ROOT = os.path.dirname(SCRIPT_DIR)
+OPEN_DIR = os.path.join(PROJECT_ROOT, 'open')
 CONFIG_PATH = os.path.join(PROJECT_ROOT, 'config', 'navigation_config.yaml')
 SRC_DIR = os.path.join(OPEN_DIR, 'src')
 
