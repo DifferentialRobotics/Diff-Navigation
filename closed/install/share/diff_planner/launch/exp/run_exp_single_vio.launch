@@ -3,6 +3,10 @@
     <arg name="drone_id"  value="$(env DRONE_ID)"/>
     <arg name="max_vel" default="0.5"/>
     <arg name="max_acc" default="3.0"/>
+    <arg name="max_jer" default="20.0"/>
+    <arg name="yaw_mode" default="0"/>
+    <arg name="yaw_dot_max" default="3.14"/>
+    <arg name="yaw_dot_dot_max" default="15.71"/>
     <include file="$(find diff_planner)/launch/include/advanced_param_exp.xml">
         <arg name="odom_topic" value="$(arg odom_topic)"/>
         <arg name="drone_id" value="$(arg drone_id)"/>
@@ -15,7 +19,7 @@
         <arg name="fy" value="390.4934997558594"/>
         <arg name="max_vel" value="$(arg max_vel)" />
         <arg name="max_acc" value="$(arg max_acc)" />
-        <arg name="max_jer" value="20.0"/>
+        <arg name="max_jer" value="$(arg max_jer)"/>
         <arg name="planning_horizon" value="7.5" />
         <arg name="flight_type" value="1" />
         <arg name="point_num" value="1" />
@@ -42,8 +46,9 @@
         <remap from="~planning/yaw" to="/drone_$(arg drone_id)_planning/yaw"/>
         <remap from="~heartbeat" to="/drone_$(arg drone_id)_traj_server/heartbeat"/>
         <param name="traj_server/time_forward" value="1.5" type="double"/>
-        <param name="traj_server/yaw_dot_max" value="3.14" type="double"/>
-        <param name="traj_server/yaw_dot_dot_max" value="15.71" type="double"/>
+        <param name="traj_server/yaw_mode" value="$(arg yaw_mode)" type="int"/>
+        <param name="traj_server/yaw_dot_max" value="$(arg yaw_dot_max)" type="double"/>
+        <param name="traj_server/yaw_dot_dot_max" value="$(arg yaw_dot_dot_max)" type="double"/>
     </node>
 
 </launch>

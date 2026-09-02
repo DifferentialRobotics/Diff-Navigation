@@ -106,6 +106,10 @@ def generate_closed_planner_args():
     args = [
         f'max_vel:={cp.get("max_vel", 2.0)}',
         f'max_acc:={cp.get("max_acc", 4.0)}',
+        f'max_jer:={cp.get("max_jer", 20.0)}',
+        f'yaw_mode:={cp.get("yaw_mode", 0)}',
+        f'yaw_dot_max:={cp.get("yaw_dot_max", 3.0)}',
+        f'yaw_dot_dot_max:={cp.get("yaw_dot_dot_max", 3.0)}',
     ]
     print(' '.join(args))
 

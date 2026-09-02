@@ -69,6 +69,10 @@ def main():
         print(f'MAX_ACC={pl.get("max_acc", 3.0)}')
         print(f'CLOSED_MAX_VEL={cp.get("max_vel", 2.0)}')
         print(f'CLOSED_MAX_ACC={cp.get("max_acc", 4.0)}')
+        print(f'CLOSED_MAX_JER={cp.get("max_jer", 20.0)}')
+        print(f'CLOSED_YAW_MODE={cp.get("yaw_mode", 0)}')
+        print(f'CLOSED_YAW_DOT_MAX={cp.get("yaw_dot_max", 3.0)}')
+        print(f'CLOSED_YAW_DOT_DOT_MAX={cp.get("yaw_dot_dot_max", 3.0)}')
         print(f'MAP_RESOLUTION={pl.get("map_resolution", 0.2)}')
         print(f'INFLATION_SIZE={pl.get("inflation_size", 0.4)}')
 
