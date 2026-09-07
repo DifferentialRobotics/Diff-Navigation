@@ -3,9 +3,10 @@
 从 navigation_config.yaml 生成各模块所需的临时配置文件
 
 用法:
-  generate_configs.py px4ctrl     # 生成 px4ctrl 临时 yaml, 打印路径
-  generate_configs.py planner     # 打印规划器 roslaunch args
-  generate_configs.py multipoint  # 打印多点巡航 roslaunch args
+  generate_configs.py px4ctrl           # 生成 px4ctrl 临时 yaml, 打印路径
+  generate_configs.py planner           # 打印开源规划器 roslaunch args
+  generate_configs.py planner_yaw_align # 打印开源 yaw 预对准 roslaunch args (注入 multipoint launch)
+  generate_configs.py multipoint        # 打印共用多点巡航 roslaunch args
 """
 
 import sys
@@ -136,11 +137,22 @@ def generate_multipoint_args():
     args.append(f'next_distance:={mp.get("next_distance", 0.1)}')
     auto_plan = '1' if mp.get('auto_planning', False) else '0'
     args.append(f'auto_planning:={auto_plan}')
-    enable_ya = 'true' if mp.get('enable_yaw_align', False) else 'false'
-    args.append(f'enable_yaw_align:={enable_ya}')
-    args.append(f'yaw_align_thresh:={mp.get("yaw_align_thresh", 1.8)}')
 
     print(' '.join(args))
+
+
+def generate_planner_yaw_align_args():
+    """从 planner 段读 yaw 预对准参数, 输出兼容 multipoint launch 的 roslaunch args.
+
+    设计说明: 两键归属 planner 段(仅开源语义), 不能留在 multipoint 生成器(闭源共用);
+    也不能并入 generate_planner_args()(run_exp_single_lio.launch 未声明这两个 arg,
+    传入会使 roslaunch 报 argument not declared); 消费端是 multipointplan 节点,
+    故由 navigation_open.sh 拼到 MULTIPOINT_ARGS 注入 multipointplan_exp_lio.launch。
+    """
+    config = load_config()
+    pl = config.get('planner', {})
+    enable_ya = 'true' if pl.get('enable_yaw_align', False) else 'false'
+    print(f'enable_yaw_align:={enable_ya} yaw_align_thresh:={pl.get("yaw_align_thresh", 1.8)}')
 
 
 def generate_lidar_args():
@@ -182,7 +194,7 @@ def generate_logger_enabled():
 
 if __name__ == '__main__':
     if len(sys.argv) < 2:
-        print("Usage: generate_configs.py <px4ctrl|planner|closed_planner|multipoint|lidar|monitor|logger|loc_mode>", file=sys.stderr)
+        print("Usage: generate_configs.py <px4ctrl|planner|closed_planner|multipoint|planner_yaw_align|lidar|monitor|logger|loc_mode>", file=sys.stderr)
         sys.exit(1)
 
     cmd = sys.argv[1]
@@ -194,6 +206,8 @@ if __name__ == '__main__':
         generate_closed_planner_args()
     elif cmd == 'multipoint':
         generate_multipoint_args()
+    elif cmd == 'planner_yaw_align':
+        generate_planner_yaw_align_args()
     elif cmd == 'lidar':
         generate_lidar_args()
     elif cmd == 'monitor':

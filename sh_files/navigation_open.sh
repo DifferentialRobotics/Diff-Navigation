@@ -43,6 +43,8 @@ trap cleanup EXIT INT TERM HUP
 LOC_MODE=$(python3 "$SCRIPTS_DIR/generate_configs.py" loc_mode)
 PLANNER_ARGS=$(python3 "$SCRIPTS_DIR/generate_configs.py" planner)
 MULTIPOINT_ARGS=$(python3 "$SCRIPTS_DIR/generate_configs.py" multipoint)
+YAW_ALIGN_ARGS=$(python3 "$SCRIPTS_DIR/generate_configs.py" planner_yaw_align)
+MULTIPOINT_ARGS="$MULTIPOINT_ARGS $YAW_ALIGN_ARGS"
 CTRL_PARAM_FILE=$(python3 "$SCRIPTS_DIR/generate_configs.py" px4ctrl)
 
 echo "=== Diff-Navigation 开源版 [$LOC_MODE] ==="
