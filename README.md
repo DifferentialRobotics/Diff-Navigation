@@ -40,7 +40,7 @@
     ./sh_files/navigation_open.sh 
 
     # 启动雷达定位导航脚本(闭源版)
-    ./sh_files/navigation_open.sh
+    ./sh_files/navigation_closed.sh
 
     ```
     > 注意：若没有执行规划任务需求只是测试程序，请保持无人机处于急停状态，以免误触遥控器导致无人机自动起飞！！！
