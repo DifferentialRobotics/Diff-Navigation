@@ -22,9 +22,14 @@
     :initarg :start_time
     :type cl:real
     :initform 0)
-   (order
-    :reader order
-    :initarg :order
+   (traj_order
+    :reader traj_order
+    :initarg :traj_order
+    :type cl:fixnum
+    :initform 0)
+   (yaw_order
+    :reader yaw_order
+    :initarg :yaw_order
     :type cl:fixnum
     :initform 0)
    (coef_x
@@ -42,9 +47,19 @@
     :initarg :coef_z
     :type (cl:vector cl:float)
    :initform (cl:make-array 0 :element-type 'cl:float :initial-element 0.0))
+   (coef_yaw
+    :reader coef_yaw
+    :initarg :coef_yaw
+    :type (cl:vector cl:float)
+   :initform (cl:make-array 0 :element-type 'cl:float :initial-element 0.0))
    (duration
     :reader duration
     :initarg :duration
+    :type (cl:vector cl:float)
+   :initform (cl:make-array 0 :element-type 'cl:float :initial-element 0.0))
+   (yaw_duration
+    :reader yaw_duration
+    :initarg :yaw_duration
     :type (cl:vector cl:float)
    :initform (cl:make-array 0 :element-type 'cl:float :initial-element 0.0))
    (traj_timeout
@@ -77,10 +92,15 @@
   (roslisp-msg-protocol:msg-deprecation-warning "Using old-style slot reader traj_utils-msg:start_time-val is deprecated.  Use traj_utils-msg:start_time instead.")
   (start_time m))
 
-(cl:ensure-generic-function 'order-val :lambda-list '(m))
-(cl:defmethod order-val ((m <PolyTraj>))
-  (roslisp-msg-protocol:msg-deprecation-warning "Using old-style slot reader traj_utils-msg:order-val is deprecated.  Use traj_utils-msg:order instead.")
-  (order m))
+(cl:ensure-generic-function 'traj_order-val :lambda-list '(m))
+(cl:defmethod traj_order-val ((m <PolyTraj>))
+  (roslisp-msg-protocol:msg-deprecation-warning "Using old-style slot reader traj_utils-msg:traj_order-val is deprecated.  Use traj_utils-msg:traj_order instead.")
+  (traj_order m))
+
+(cl:ensure-generic-function 'yaw_order-val :lambda-list '(m))
+(cl:defmethod yaw_order-val ((m <PolyTraj>))
+  (roslisp-msg-protocol:msg-deprecation-warning "Using old-style slot reader traj_utils-msg:yaw_order-val is deprecated.  Use traj_utils-msg:yaw_order instead.")
+  (yaw_order m))
 
 (cl:ensure-generic-function 'coef_x-val :lambda-list '(m))
 (cl:defmethod coef_x-val ((m <PolyTraj>))
@@ -97,10 +117,20 @@
   (roslisp-msg-protocol:msg-deprecation-warning "Using old-style slot reader traj_utils-msg:coef_z-val is deprecated.  Use traj_utils-msg:coef_z instead.")
   (coef_z m))
 
+(cl:ensure-generic-function 'coef_yaw-val :lambda-list '(m))
+(cl:defmethod coef_yaw-val ((m <PolyTraj>))
+  (roslisp-msg-protocol:msg-deprecation-warning "Using old-style slot reader traj_utils-msg:coef_yaw-val is deprecated.  Use traj_utils-msg:coef_yaw instead.")
+  (coef_yaw m))
+
 (cl:ensure-generic-function 'duration-val :lambda-list '(m))
 (cl:defmethod duration-val ((m <PolyTraj>))
   (roslisp-msg-protocol:msg-deprecation-warning "Using old-style slot reader traj_utils-msg:duration-val is deprecated.  Use traj_utils-msg:duration instead.")
   (duration m))
+
+(cl:ensure-generic-function 'yaw_duration-val :lambda-list '(m))
+(cl:defmethod yaw_duration-val ((m <PolyTraj>))
+  (roslisp-msg-protocol:msg-deprecation-warning "Using old-style slot reader traj_utils-msg:yaw_duration-val is deprecated.  Use traj_utils-msg:yaw_duration instead.")
+  (yaw_duration m))
 
 (cl:ensure-generic-function 'traj_timeout-val :lambda-list '(m))
 (cl:defmethod traj_timeout-val ((m <PolyTraj>))
@@ -128,7 +158,8 @@
     (cl:write-byte (cl:ldb (cl:byte 8 8) __nsec) ostream)
     (cl:write-byte (cl:ldb (cl:byte 8 16) __nsec) ostream)
     (cl:write-byte (cl:ldb (cl:byte 8 24) __nsec) ostream))
-  (cl:write-byte (cl:ldb (cl:byte 8 0) (cl:slot-value msg 'order)) ostream)
+  (cl:write-byte (cl:ldb (cl:byte 8 0) (cl:slot-value msg 'traj_order)) ostream)
+  (cl:write-byte (cl:ldb (cl:byte 8 0) (cl:slot-value msg 'yaw_order)) ostream)
   (cl:let ((__ros_arr_len (cl:length (cl:slot-value msg 'coef_x))))
     (cl:write-byte (cl:ldb (cl:byte 8 0) __ros_arr_len) ostream)
     (cl:write-byte (cl:ldb (cl:byte 8 8) __ros_arr_len) ostream)
@@ -162,6 +193,17 @@
     (cl:write-byte (cl:ldb (cl:byte 8 16) bits) ostream)
     (cl:write-byte (cl:ldb (cl:byte 8 24) bits) ostream)))
    (cl:slot-value msg 'coef_z))
+  (cl:let ((__ros_arr_len (cl:length (cl:slot-value msg 'coef_yaw))))
+    (cl:write-byte (cl:ldb (cl:byte 8 0) __ros_arr_len) ostream)
+    (cl:write-byte (cl:ldb (cl:byte 8 8) __ros_arr_len) ostream)
+    (cl:write-byte (cl:ldb (cl:byte 8 16) __ros_arr_len) ostream)
+    (cl:write-byte (cl:ldb (cl:byte 8 24) __ros_arr_len) ostream))
+  (cl:map cl:nil #'(cl:lambda (ele) (cl:let ((bits (roslisp-utils:encode-single-float-bits ele)))
+    (cl:write-byte (cl:ldb (cl:byte 8 0) bits) ostream)
+    (cl:write-byte (cl:ldb (cl:byte 8 8) bits) ostream)
+    (cl:write-byte (cl:ldb (cl:byte 8 16) bits) ostream)
+    (cl:write-byte (cl:ldb (cl:byte 8 24) bits) ostream)))
+   (cl:slot-value msg 'coef_yaw))
   (cl:let ((__ros_arr_len (cl:length (cl:slot-value msg 'duration))))
     (cl:write-byte (cl:ldb (cl:byte 8 0) __ros_arr_len) ostream)
     (cl:write-byte (cl:ldb (cl:byte 8 8) __ros_arr_len) ostream)
@@ -173,6 +215,17 @@
     (cl:write-byte (cl:ldb (cl:byte 8 16) bits) ostream)
     (cl:write-byte (cl:ldb (cl:byte 8 24) bits) ostream)))
    (cl:slot-value msg 'duration))
+  (cl:let ((__ros_arr_len (cl:length (cl:slot-value msg 'yaw_duration))))
+    (cl:write-byte (cl:ldb (cl:byte 8 0) __ros_arr_len) ostream)
+    (cl:write-byte (cl:ldb (cl:byte 8 8) __ros_arr_len) ostream)
+    (cl:write-byte (cl:ldb (cl:byte 8 16) __ros_arr_len) ostream)
+    (cl:write-byte (cl:ldb (cl:byte 8 24) __ros_arr_len) ostream))
+  (cl:map cl:nil #'(cl:lambda (ele) (cl:let ((bits (roslisp-utils:encode-single-float-bits ele)))
+    (cl:write-byte (cl:ldb (cl:byte 8 0) bits) ostream)
+    (cl:write-byte (cl:ldb (cl:byte 8 8) bits) ostream)
+    (cl:write-byte (cl:ldb (cl:byte 8 16) bits) ostream)
+    (cl:write-byte (cl:ldb (cl:byte 8 24) bits) ostream)))
+   (cl:slot-value msg 'yaw_duration))
   (cl:let ((bits (roslisp-utils:encode-single-float-bits (cl:slot-value msg 'traj_timeout))))
     (cl:write-byte (cl:ldb (cl:byte 8 0) bits) ostream)
     (cl:write-byte (cl:ldb (cl:byte 8 8) bits) ostream)
@@ -201,7 +254,8 @@
       (cl:setf (cl:ldb (cl:byte 8 16) __nsec) (cl:read-byte istream))
       (cl:setf (cl:ldb (cl:byte 8 24) __nsec) (cl:read-byte istream))
       (cl:setf (cl:slot-value msg 'start_time) (cl:+ (cl:coerce __sec 'cl:double-float) (cl:/ __nsec 1e9))))
-    (cl:setf (cl:ldb (cl:byte 8 0) (cl:slot-value msg 'order)) (cl:read-byte istream))
+    (cl:setf (cl:ldb (cl:byte 8 0) (cl:slot-value msg 'traj_order)) (cl:read-byte istream))
+    (cl:setf (cl:ldb (cl:byte 8 0) (cl:slot-value msg 'yaw_order)) (cl:read-byte istream))
   (cl:let ((__ros_arr_len 0))
     (cl:setf (cl:ldb (cl:byte 8 0) __ros_arr_len) (cl:read-byte istream))
     (cl:setf (cl:ldb (cl:byte 8 8) __ros_arr_len) (cl:read-byte istream))
@@ -249,8 +303,36 @@
     (cl:setf (cl:ldb (cl:byte 8 8) __ros_arr_len) (cl:read-byte istream))
     (cl:setf (cl:ldb (cl:byte 8 16) __ros_arr_len) (cl:read-byte istream))
     (cl:setf (cl:ldb (cl:byte 8 24) __ros_arr_len) (cl:read-byte istream))
+  (cl:setf (cl:slot-value msg 'coef_yaw) (cl:make-array __ros_arr_len))
+  (cl:let ((vals (cl:slot-value msg 'coef_yaw)))
+    (cl:dotimes (i __ros_arr_len)
+    (cl:let ((bits 0))
+      (cl:setf (cl:ldb (cl:byte 8 0) bits) (cl:read-byte istream))
+      (cl:setf (cl:ldb (cl:byte 8 8) bits) (cl:read-byte istream))
+      (cl:setf (cl:ldb (cl:byte 8 16) bits) (cl:read-byte istream))
+      (cl:setf (cl:ldb (cl:byte 8 24) bits) (cl:read-byte istream))
+    (cl:setf (cl:aref vals i) (roslisp-utils:decode-single-float-bits bits))))))
+  (cl:let ((__ros_arr_len 0))
+    (cl:setf (cl:ldb (cl:byte 8 0) __ros_arr_len) (cl:read-byte istream))
+    (cl:setf (cl:ldb (cl:byte 8 8) __ros_arr_len) (cl:read-byte istream))
+    (cl:setf (cl:ldb (cl:byte 8 16) __ros_arr_len) (cl:read-byte istream))
+    (cl:setf (cl:ldb (cl:byte 8 24) __ros_arr_len) (cl:read-byte istream))
   (cl:setf (cl:slot-value msg 'duration) (cl:make-array __ros_arr_len))
   (cl:let ((vals (cl:slot-value msg 'duration)))
+    (cl:dotimes (i __ros_arr_len)
+    (cl:let ((bits 0))
+      (cl:setf (cl:ldb (cl:byte 8 0) bits) (cl:read-byte istream))
+      (cl:setf (cl:ldb (cl:byte 8 8) bits) (cl:read-byte istream))
+      (cl:setf (cl:ldb (cl:byte 8 16) bits) (cl:read-byte istream))
+      (cl:setf (cl:ldb (cl:byte 8 24) bits) (cl:read-byte istream))
+    (cl:setf (cl:aref vals i) (roslisp-utils:decode-single-float-bits bits))))))
+  (cl:let ((__ros_arr_len 0))
+    (cl:setf (cl:ldb (cl:byte 8 0) __ros_arr_len) (cl:read-byte istream))
+    (cl:setf (cl:ldb (cl:byte 8 8) __ros_arr_len) (cl:read-byte istream))
+    (cl:setf (cl:ldb (cl:byte 8 16) __ros_arr_len) (cl:read-byte istream))
+    (cl:setf (cl:ldb (cl:byte 8 24) __ros_arr_len) (cl:read-byte istream))
+  (cl:setf (cl:slot-value msg 'yaw_duration) (cl:make-array __ros_arr_len))
+  (cl:let ((vals (cl:slot-value msg 'yaw_duration)))
     (cl:dotimes (i __ros_arr_len)
     (cl:let ((bits 0))
       (cl:setf (cl:ldb (cl:byte 8 0) bits) (cl:read-byte istream))
@@ -274,26 +356,29 @@
   "traj_utils/PolyTraj")
 (cl:defmethod roslisp-msg-protocol:md5sum ((type (cl:eql '<PolyTraj>)))
   "Returns md5sum for a message object of type '<PolyTraj>"
-  "5ab2d87dbf376e62d1d9dcaa042c72cd")
+  "236686d226eea6f53b2f5ace710de19f")
 (cl:defmethod roslisp-msg-protocol:md5sum ((type (cl:eql 'PolyTraj)))
   "Returns md5sum for a message object of type 'PolyTraj"
-  "5ab2d87dbf376e62d1d9dcaa042c72cd")
+  "236686d226eea6f53b2f5ace710de19f")
 (cl:defmethod roslisp-msg-protocol:message-definition ((type (cl:eql '<PolyTraj>)))
   "Returns full string definition for message of type '<PolyTraj>"
-  (cl:format cl:nil "int16 drone_id~%int32 traj_id~%time start_time~%~%uint8 order~%float32[] coef_x~%float32[] coef_y~%float32[] coef_z~%float32[] duration~%float32 traj_timeout~%~%~%"))
+  (cl:format cl:nil "int16 drone_id~%int32 traj_id~%time start_time~%~%uint8 traj_order~%uint8 yaw_order~%float32[] coef_x~%float32[] coef_y~%float32[] coef_z~%float32[] coef_yaw~%float32[] duration~%float32[] yaw_duration~%float32 traj_timeout~%~%~%"))
 (cl:defmethod roslisp-msg-protocol:message-definition ((type (cl:eql 'PolyTraj)))
   "Returns full string definition for message of type 'PolyTraj"
-  (cl:format cl:nil "int16 drone_id~%int32 traj_id~%time start_time~%~%uint8 order~%float32[] coef_x~%float32[] coef_y~%float32[] coef_z~%float32[] duration~%float32 traj_timeout~%~%~%"))
+  (cl:format cl:nil "int16 drone_id~%int32 traj_id~%time start_time~%~%uint8 traj_order~%uint8 yaw_order~%float32[] coef_x~%float32[] coef_y~%float32[] coef_z~%float32[] coef_yaw~%float32[] duration~%float32[] yaw_duration~%float32 traj_timeout~%~%~%"))
 (cl:defmethod roslisp-msg-protocol:serialization-length ((msg <PolyTraj>))
   (cl:+ 0
      2
      4
      8
      1
+     1
      4 (cl:reduce #'cl:+ (cl:slot-value msg 'coef_x) :key #'(cl:lambda (ele) (cl:declare (cl:ignorable ele)) (cl:+ 4)))
      4 (cl:reduce #'cl:+ (cl:slot-value msg 'coef_y) :key #'(cl:lambda (ele) (cl:declare (cl:ignorable ele)) (cl:+ 4)))
      4 (cl:reduce #'cl:+ (cl:slot-value msg 'coef_z) :key #'(cl:lambda (ele) (cl:declare (cl:ignorable ele)) (cl:+ 4)))
+     4 (cl:reduce #'cl:+ (cl:slot-value msg 'coef_yaw) :key #'(cl:lambda (ele) (cl:declare (cl:ignorable ele)) (cl:+ 4)))
      4 (cl:reduce #'cl:+ (cl:slot-value msg 'duration) :key #'(cl:lambda (ele) (cl:declare (cl:ignorable ele)) (cl:+ 4)))
+     4 (cl:reduce #'cl:+ (cl:slot-value msg 'yaw_duration) :key #'(cl:lambda (ele) (cl:declare (cl:ignorable ele)) (cl:+ 4)))
      4
 ))
 (cl:defmethod roslisp-msg-protocol:ros-message-to-list ((msg <PolyTraj>))
@@ -302,10 +387,13 @@
     (cl:cons ':drone_id (drone_id msg))
     (cl:cons ':traj_id (traj_id msg))
     (cl:cons ':start_time (start_time msg))
-    (cl:cons ':order (order msg))
+    (cl:cons ':traj_order (traj_order msg))
+    (cl:cons ':yaw_order (yaw_order msg))
     (cl:cons ':coef_x (coef_x msg))
     (cl:cons ':coef_y (coef_y msg))
     (cl:cons ':coef_z (coef_z msg))
+    (cl:cons ':coef_yaw (coef_yaw msg))
     (cl:cons ':duration (duration msg))
+    (cl:cons ':yaw_duration (yaw_duration msg))
     (cl:cons ':traj_timeout (traj_timeout msg))
 ))

@@ -1,7 +1,16 @@
 <launch>
-    <!-- <arg name="local_map_size_x_"/>
-    <arg name="local_map_size_y_"/>
-    <arg name="local_map_size_z_"/> -->
+    <!-- Map defaults preserve the existing LIO behavior; VIO may override them. -->
+    <arg name="local_map_size_x" default="20.0"/>
+    <arg name="local_map_size_y" default="20.0"/>
+    <arg name="local_map_size_z" default="5.0"/>
+    <arg name="enable_virtual_wall" default="false"/>
+    <arg name="virtual_ceil" default="5.0"/>
+    <arg name="virtual_ground" default="-5.0"/>
+    <arg name="map_resolution" default="0.2"/>
+    <arg name="inflation_size" default="0.2"/>
+    <arg name="init_x" default="0.0"/>
+    <arg name="init_y" default="0.0"/>
+    <arg name="init_z" default="0.0"/>
     <arg name="odom_topic"/>
     <arg name="camera_pose_topic"/>
     <arg name="depth_topic"/>
@@ -13,6 +22,7 @@
     <arg name="max_vel"/>
     <arg name="max_acc"/>
     <arg name="max_jer"/>
+    <arg name="yaw_dot_max" default="3.14"/>
     <arg name="planning_horizon"/>
     <arg name="point_num"/>
     <arg name="point0_x"/>
@@ -82,18 +92,21 @@
         <param name="fsm/waypoint4_x" value="$(arg point4_x)" type="double"/>
         <param name="fsm/waypoint4_y" value="$(arg point4_y)" type="double"/>
         <param name="fsm/waypoint4_z" value="$(arg point4_z)" type="double"/>
-        <param name="grid_map/resolution" value="0.2" />
-        <param name="grid_map/local_update_range_x" value="20.0" />
-        <param name="grid_map/local_update_range_y" value="20.0" />
-        <param name="grid_map/local_update_range_z" value="5.0" /> <!-- different meaning between grid_map.cpp and grid_map_bigmap.cpp -->
-        <param name="grid_map/obstacles_inflation" value="0.2" />
+        <param name="grid_map/resolution" value="$(arg map_resolution)" />
+        <param name="grid_map/local_update_range_x" value="$(arg local_map_size_x)" />
+        <param name="grid_map/local_update_range_y" value="$(arg local_map_size_y)" />
+        <param name="grid_map/local_update_range_z" value="$(arg local_map_size_z)" /> <!-- different meaning between grid_map.cpp and grid_map_bigmap.cpp -->
+        <param name="grid_map/obstacles_inflation" value="$(arg inflation_size)" />
         <!-- 前端引导的膨胀地图 -->
         <param name="grid_map/obstacles_bigger_inflation" value="0.6" />
         <param name="grid_map/local_map_margin" value="10"/>
-        <param name="grid_map/enable_virtual_wall" value="false"/>
-        <param name="grid_map/virtual_ceil" value="5.0"/>
-        <param name="grid_map/virtual_ground" value="-5.0"/>
+        <param name="grid_map/enable_virtual_wall" value="$(arg enable_virtual_wall)"/>
+        <param name="grid_map/virtual_ceil" value="$(arg virtual_ceil)"/>
+        <param name="grid_map/virtual_ground" value="$(arg virtual_ground)"/>
         <param name="grid_map/ground_height" value="-0.01"/>
+        <param name="grid_map/init_x" value="$(arg init_x)"/>
+        <param name="grid_map/init_y" value="$(arg init_y)"/>
+        <param name="grid_map/init_z" value="$(arg init_z)"/>
         <!-- camera parameter -->
         <param name="grid_map/cx" value="$(arg cx)"/>
         <param name="grid_map/cy" value="$(arg cy)"/>
@@ -146,6 +159,7 @@
         <!-- planner manager -->
         <param name="manager/max_vel" value="$(arg max_vel)" type="double"/>
         <param name="manager/max_acc" value="$(arg max_acc)" type="double"/>
+        <param name="manager/max_yaw_rate" value="$(arg yaw_dot_max)" type="double"/>
         <param name="manager/polyTraj_piece_length" value="2.4" type="double"/>
         <param name="manager/feasibility_tolerance" value="0.05" type="double"/>
         <param name="manager/planning_horizon" value="$(arg planning_horizon)" type="double"/>

@@ -86,23 +86,13 @@ fi
 
 
 # ---- 定位 & 规划 ----
-if [ "$LOC_MODE" = "vio" ]; then
-    # ---------- VIO ----------
-    export DRONE_ID=0
-    roslaunch realsense2_camera rs_camera.launch & sleep 10
-    roslaunch vins vins_d435.launch & sleep 5
-    roslaunch diff_planner run_exp_single_vio.launch $PLANNER_ARGS & sleep 3
-    roslaunch px4ctrl run_ctrl_vio.launch ctrl_param_file:="$CTRL_PARAM_FILE" & sleep 3
-    roslaunch multipoint multipointplan_exp_vio.launch $MULTIPOINT_ARGS & sleep 2
-else
-    # ---------- LIO (默认) ----------
-    LIDAR_LAUNCH=$(python3 "$SCRIPTS_DIR/generate_configs.py" lidar)
-    roslaunch faster_lio "$LIDAR_LAUNCH.launch" & sleep 8
-    roslaunch ekf ekf_lidar.launch & sleep 3
-    roslaunch diff_planner run_exp_single_lio.launch $PLANNER_ARGS & sleep 3
-    roslaunch px4ctrl run_ctrl_lio.launch ctrl_param_file:="$CTRL_PARAM_FILE" & sleep 3
-    roslaunch multipoint multipointplan_exp_lio.launch $MULTIPOINT_ARGS & sleep 2
-fi
+export DRONE_ID=0
+LIDAR_LAUNCH=$(python3 "$SCRIPTS_DIR/generate_configs.py" lidar)
+roslaunch faster_lio "$LIDAR_LAUNCH.launch" & sleep 8
+roslaunch ekf ekf_lidar.launch & sleep 3
+roslaunch diff_planner run_exp_single_lio.launch $PLANNER_ARGS & sleep 3
+roslaunch px4ctrl run_ctrl_lio.launch ctrl_param_file:="$CTRL_PARAM_FILE" & sleep 3
+roslaunch multipoint multipointplan_exp_lio.launch $MULTIPOINT_ARGS & sleep 2
 
 # ---- 公共: 可视化 ----
 rospack list 2>/dev/null | grep -q '^usb_cam ' && roslaunch usb_cam usb_cam.launch & sleep 3 || echo "usb_cam 未安装, 跳过"

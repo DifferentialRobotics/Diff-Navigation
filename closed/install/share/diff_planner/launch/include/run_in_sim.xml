@@ -12,9 +12,6 @@
     <arg name="max_acc" default="4.0"/>
     <arg name="max_jer" default="20.0"/>
     <arg name="planning_horizon" default="15.0"/>
-    <arg name="yaw_mode" default="0"/>
-    <arg name="yaw_dot_max" default="3.0"/>
-    <arg name="yaw_dot_dot_max" default="3.0"/>
     <arg name="point_num" default="1"/>
     <arg name="target0_x" default="0.0"/>
     <arg name="target0_y" default="0.0"/>
@@ -86,12 +83,8 @@
     </include>
     <!-- trajectory server -->
     <node pkg="diff_planner" name="drone_$(arg drone_id)_traj_server" type="traj_server" output="screen">
-        <remap from="position_cmd" to="drone_$(arg drone_id)_planning/pos_cmd"/>
-        <remap from="~planning/trajectory" to="drone_$(arg drone_id)_planning/trajectory"/>
-        <param name="traj_server/time_forward" value="1.0" type="double"/>
-        <param name="traj_server/yaw_mode" value="$(arg yaw_mode)" type="int"/>
-        <param name="traj_server/yaw_dot_max" value="$(arg yaw_dot_max)" type="double"/>
-        <param name="traj_server/yaw_dot_dot_max" value="$(arg yaw_dot_dot_max)" type="double"/>
+        <remap from="~position_cmd" to="/drone_$(arg drone_id)_planning/pos_cmd"/>
+        <remap from="~planning/trajectory" to="/drone_$(arg drone_id)_planning/trajectory"/>
     </node>
         <!-- monitor_node
     <node pkg="diff_planner" name="drone_$(arg drone_id)_monitor_node" type="monitor_node" output="screen">
@@ -113,4 +106,3 @@
     </include> -->
 </launch>
     
-

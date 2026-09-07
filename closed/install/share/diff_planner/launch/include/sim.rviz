@@ -19,7 +19,6 @@ Panels:
         - /drone11/Mapping1
         - /drone11/Simulation1
         - /drone11/Simulation1/robot1
-        - /drone21
         - /drone21/Planning1
         - /drone21/Planning1/SfcCorridor1
         - /drone21/Mapping1
@@ -29,13 +28,14 @@ Panels:
         - /drone31/Planning1
         - /drone31/Mapping1
         - /drone31/Simulation1/robot1
-        - /drone41
         - /drone41/Planning1
         - /drone41/Mapping1
         - /drone41/Simulation1
         - /drone41/Simulation1/robot1
         - /MovingObstaclesJoystick01/PredictedTrajectories1
+        - /MARSIM1
         - /MARSIM1/Odometry1
+        - /MARSIM1/Odometry1/Shape1
         - /Marker2
         - /Marker3
         - /Marker4
@@ -140,7 +140,7 @@ Visualization Manager:
               Marker Topic: /drone_0_diff_planner_node/global_list
               Name: global_path
               Namespaces:
-                "": true
+                {}
               Queue Size: 100
               Value: true
             - Class: rviz/Marker
@@ -148,7 +148,7 @@ Visualization Manager:
               Marker Topic: /drone_0_diff_planner_node/guide_path
               Name: GuidePath
               Namespaces:
-                "": true
+                {}
               Queue Size: 100
               Value: true
             - Class: rviz/Marker
@@ -164,7 +164,7 @@ Visualization Manager:
               Marker Topic: /drone_0_diff_planner_node/failed_list
               Name: FailedList
               Namespaces:
-                "": true
+                {}
               Queue Size: 100
               Value: true
             - Class: rviz/Marker
@@ -172,7 +172,7 @@ Visualization Manager:
               Marker Topic: /drone_0_diff_planner_node/a_star_list
               Name: AStar
               Namespaces:
-                "": true
+                {}
               Queue Size: 100
               Value: true
             - Class: rviz/Marker
@@ -180,7 +180,7 @@ Visualization Manager:
               Marker Topic: /drone_0_diff_planner_node/init_list
               Name: InitTraj
               Namespaces:
-                "": true
+                {}
               Queue Size: 100
               Value: true
             - Class: rviz/MarkerArray
@@ -188,10 +188,7 @@ Visualization Manager:
               Marker Topic: /drone_0_diff_planner_node/sfc_corridor
               Name: SfcCorridor
               Namespaces:
-                sfc_corridor/edge: true
-                sfc_corridor/mesh: true
-                sfc_corridor/seed: true
-                sfc_corridor/waypoint: true
+                {}
               Queue Size: 100
               Value: true
             - Alpha: 1
@@ -1372,7 +1369,7 @@ Visualization Manager:
               Value: false
           Enabled: true
           Name: Simulation
-      Enabled: true
+      Enabled: false
       Name: drone4
     - Class: rviz/MarkerArray
       Enabled: true
@@ -1520,14 +1517,14 @@ Visualization Manager:
           Queue Size: 10
           Shape:
             Alpha: 1
-            Axes Length: 0.20000000298023224
-            Axes Radius: 0.05000000074505806
+            Axes Length: 0.4000000059604645
+            Axes Radius: 0.10000000149011612
             Color: 255; 25; 0
             Head Length: 0.30000001192092896
             Head Radius: 0.10000000149011612
             Shaft Length: 1
             Shaft Radius: 0.05000000074505806
-            Value: Axes
+            Value: Arrow
           Topic: /lidar_slam/odom
           Unreliable: false
           Value: true
@@ -1820,8 +1817,7 @@ Visualization Manager:
       Marker Topic: /drone_0_diff_planner_node/start_inner_target_pts
       Name: Marker
       Namespaces:
-        "": true
-        start_inner_target_pts_idx: true
+        {}
       Queue Size: 100
       Value: true
     - Class: rviz/Marker
@@ -1829,7 +1825,7 @@ Visualization Manager:
       Marker Topic: /drone_0_diff_planner_node/guide_path
       Name: Marker
       Namespaces:
-        "": true
+        {}
       Queue Size: 100
       Value: true
     - Class: rviz/Marker
@@ -1837,7 +1833,7 @@ Visualization Manager:
       Marker Topic: /drone_0_diff_planner_node/a_star_split_path
       Name: Marker
       Namespaces:
-        "": true
+        {}
       Queue Size: 100
       Value: true
     - Class: rviz/MarkerArray
@@ -1845,8 +1841,7 @@ Visualization Manager:
       Marker Topic: /drone_0_diff_planner_node/segment_ids_vis
       Name: MarkerArray
       Namespaces:
-        "": true
-        segment_ids: true
+        {}
       Queue Size: 100
       Value: true
   Enabled: true
@@ -1879,7 +1874,7 @@ Visualization Manager:
   Views:
     Current:
       Class: rviz/XYOrbit
-      Distance: 13.832072257995605
+      Distance: 53.38505935668945
       Enable Stereo Rendering:
         Stereo Eye Separation: 0.05999999865889549
         Stereo Focal Distance: 1
@@ -1887,17 +1882,17 @@ Visualization Manager:
         Value: false
       Field of View: 0.7853981852531433
       Focal Point:
-        X: -4.641199111938477
-        Y: -20.21510887145996
-        Z: -1.4341359928948805e-05
+        X: -8.412568092346191
+        Y: 5.8422722816467285
+        Z: -1.6865211364347488e-05
       Focal Shape Fixed Size: false
       Focal Shape Size: 0.05000000074505806
       Invert Z Axis: false
       Name: Current View
       Near Clip Distance: 0.009999999776482582
-      Pitch: 1.354797601699829
+      Pitch: 1.1747984886169434
       Target Frame: drone_odom
-      Yaw: 4.004798889160156
+      Yaw: 1.4348042011260986
     Saved:
       - Class: rviz/FPS
         Enable Stereo Rendering:

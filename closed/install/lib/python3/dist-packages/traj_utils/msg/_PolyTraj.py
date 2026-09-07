@@ -9,22 +9,25 @@ import struct
 import genpy
 
 class PolyTraj(genpy.Message):
-  _md5sum = "5ab2d87dbf376e62d1d9dcaa042c72cd"
+  _md5sum = "236686d226eea6f53b2f5ace710de19f"
   _type = "traj_utils/PolyTraj"
   _has_header = False  # flag to mark the presence of a Header object
   _full_text = """int16 drone_id
 int32 traj_id
 time start_time
 
-uint8 order
+uint8 traj_order
+uint8 yaw_order
 float32[] coef_x
 float32[] coef_y
 float32[] coef_z
+float32[] coef_yaw
 float32[] duration
+float32[] yaw_duration
 float32 traj_timeout
 """
-  __slots__ = ['drone_id','traj_id','start_time','order','coef_x','coef_y','coef_z','duration','traj_timeout']
-  _slot_types = ['int16','int32','time','uint8','float32[]','float32[]','float32[]','float32[]','float32']
+  __slots__ = ['drone_id','traj_id','start_time','traj_order','yaw_order','coef_x','coef_y','coef_z','coef_yaw','duration','yaw_duration','traj_timeout']
+  _slot_types = ['int16','int32','time','uint8','uint8','float32[]','float32[]','float32[]','float32[]','float32[]','float32[]','float32']
 
   def __init__(self, *args, **kwds):
     """
@@ -34,7 +37,7 @@ float32 traj_timeout
     changes.  You cannot mix in-order arguments and keyword arguments.
 
     The available fields are:
-       drone_id,traj_id,start_time,order,coef_x,coef_y,coef_z,duration,traj_timeout
+       drone_id,traj_id,start_time,traj_order,yaw_order,coef_x,coef_y,coef_z,coef_yaw,duration,yaw_duration,traj_timeout
 
     :param args: complete set of field values, in .msg order
     :param kwds: use keyword arguments corresponding to message field names
@@ -49,27 +52,36 @@ float32 traj_timeout
         self.traj_id = 0
       if self.start_time is None:
         self.start_time = genpy.Time()
-      if self.order is None:
-        self.order = 0
+      if self.traj_order is None:
+        self.traj_order = 0
+      if self.yaw_order is None:
+        self.yaw_order = 0
       if self.coef_x is None:
         self.coef_x = []
       if self.coef_y is None:
         self.coef_y = []
       if self.coef_z is None:
         self.coef_z = []
+      if self.coef_yaw is None:
+        self.coef_yaw = []
       if self.duration is None:
         self.duration = []
+      if self.yaw_duration is None:
+        self.yaw_duration = []
       if self.traj_timeout is None:
         self.traj_timeout = 0.
     else:
       self.drone_id = 0
       self.traj_id = 0
       self.start_time = genpy.Time()
-      self.order = 0
+      self.traj_order = 0
+      self.yaw_order = 0
       self.coef_x = []
       self.coef_y = []
       self.coef_z = []
+      self.coef_yaw = []
       self.duration = []
+      self.yaw_duration = []
       self.traj_timeout = 0.
 
   def _get_types(self):
@@ -85,7 +97,7 @@ float32 traj_timeout
     """
     try:
       _x = self
-      buff.write(_get_struct_hi2IB().pack(_x.drone_id, _x.traj_id, _x.start_time.secs, _x.start_time.nsecs, _x.order))
+      buff.write(_get_struct_hi2I2B().pack(_x.drone_id, _x.traj_id, _x.start_time.secs, _x.start_time.nsecs, _x.traj_order, _x.yaw_order))
       length = len(self.coef_x)
       buff.write(_struct_I.pack(length))
       pattern = '<%sf'%length
@@ -98,10 +110,18 @@ float32 traj_timeout
       buff.write(_struct_I.pack(length))
       pattern = '<%sf'%length
       buff.write(struct.Struct(pattern).pack(*self.coef_z))
+      length = len(self.coef_yaw)
+      buff.write(_struct_I.pack(length))
+      pattern = '<%sf'%length
+      buff.write(struct.Struct(pattern).pack(*self.coef_yaw))
       length = len(self.duration)
       buff.write(_struct_I.pack(length))
       pattern = '<%sf'%length
       buff.write(struct.Struct(pattern).pack(*self.duration))
+      length = len(self.yaw_duration)
+      buff.write(_struct_I.pack(length))
+      pattern = '<%sf'%length
+      buff.write(struct.Struct(pattern).pack(*self.yaw_duration))
       _x = self.traj_timeout
       buff.write(_get_struct_f().pack(_x))
     except struct.error as se: self._check_types(struct.error("%s: '%s' when writing '%s'" % (type(se), str(se), str(locals().get('_x', self)))))
@@ -120,8 +140,8 @@ float32 traj_timeout
       end = 0
       _x = self
       start = end
-      end += 15
-      (_x.drone_id, _x.traj_id, _x.start_time.secs, _x.start_time.nsecs, _x.order,) = _get_struct_hi2IB().unpack(str[start:end])
+      end += 16
+      (_x.drone_id, _x.traj_id, _x.start_time.secs, _x.start_time.nsecs, _x.traj_order, _x.yaw_order,) = _get_struct_hi2I2B().unpack(str[start:end])
       start = end
       end += 4
       (length,) = _struct_I.unpack(str[start:end])
@@ -153,7 +173,23 @@ float32 traj_timeout
       start = end
       s = struct.Struct(pattern)
       end += s.size
+      self.coef_yaw = s.unpack(str[start:end])
+      start = end
+      end += 4
+      (length,) = _struct_I.unpack(str[start:end])
+      pattern = '<%sf'%length
+      start = end
+      s = struct.Struct(pattern)
+      end += s.size
       self.duration = s.unpack(str[start:end])
+      start = end
+      end += 4
+      (length,) = _struct_I.unpack(str[start:end])
+      pattern = '<%sf'%length
+      start = end
+      s = struct.Struct(pattern)
+      end += s.size
+      self.yaw_duration = s.unpack(str[start:end])
       start = end
       end += 4
       (self.traj_timeout,) = _get_struct_f().unpack(str[start:end])
@@ -171,7 +207,7 @@ float32 traj_timeout
     """
     try:
       _x = self
-      buff.write(_get_struct_hi2IB().pack(_x.drone_id, _x.traj_id, _x.start_time.secs, _x.start_time.nsecs, _x.order))
+      buff.write(_get_struct_hi2I2B().pack(_x.drone_id, _x.traj_id, _x.start_time.secs, _x.start_time.nsecs, _x.traj_order, _x.yaw_order))
       length = len(self.coef_x)
       buff.write(_struct_I.pack(length))
       pattern = '<%sf'%length
@@ -184,10 +220,18 @@ float32 traj_timeout
       buff.write(_struct_I.pack(length))
       pattern = '<%sf'%length
       buff.write(self.coef_z.tostring())
+      length = len(self.coef_yaw)
+      buff.write(_struct_I.pack(length))
+      pattern = '<%sf'%length
+      buff.write(self.coef_yaw.tostring())
       length = len(self.duration)
       buff.write(_struct_I.pack(length))
       pattern = '<%sf'%length
       buff.write(self.duration.tostring())
+      length = len(self.yaw_duration)
+      buff.write(_struct_I.pack(length))
+      pattern = '<%sf'%length
+      buff.write(self.yaw_duration.tostring())
       _x = self.traj_timeout
       buff.write(_get_struct_f().pack(_x))
     except struct.error as se: self._check_types(struct.error("%s: '%s' when writing '%s'" % (type(se), str(se), str(locals().get('_x', self)))))
@@ -207,8 +251,8 @@ float32 traj_timeout
       end = 0
       _x = self
       start = end
-      end += 15
-      (_x.drone_id, _x.traj_id, _x.start_time.secs, _x.start_time.nsecs, _x.order,) = _get_struct_hi2IB().unpack(str[start:end])
+      end += 16
+      (_x.drone_id, _x.traj_id, _x.start_time.secs, _x.start_time.nsecs, _x.traj_order, _x.yaw_order,) = _get_struct_hi2I2B().unpack(str[start:end])
       start = end
       end += 4
       (length,) = _struct_I.unpack(str[start:end])
@@ -240,7 +284,23 @@ float32 traj_timeout
       start = end
       s = struct.Struct(pattern)
       end += s.size
+      self.coef_yaw = numpy.frombuffer(str[start:end], dtype=numpy.float32, count=length)
+      start = end
+      end += 4
+      (length,) = _struct_I.unpack(str[start:end])
+      pattern = '<%sf'%length
+      start = end
+      s = struct.Struct(pattern)
+      end += s.size
       self.duration = numpy.frombuffer(str[start:end], dtype=numpy.float32, count=length)
+      start = end
+      end += 4
+      (length,) = _struct_I.unpack(str[start:end])
+      pattern = '<%sf'%length
+      start = end
+      s = struct.Struct(pattern)
+      end += s.size
+      self.yaw_duration = numpy.frombuffer(str[start:end], dtype=numpy.float32, count=length)
       start = end
       end += 4
       (self.traj_timeout,) = _get_struct_f().unpack(str[start:end])
@@ -259,9 +319,9 @@ def _get_struct_f():
     if _struct_f is None:
         _struct_f = struct.Struct("<f")
     return _struct_f
-_struct_hi2IB = None
-def _get_struct_hi2IB():
-    global _struct_hi2IB
-    if _struct_hi2IB is None:
-        _struct_hi2IB = struct.Struct("<hi2IB")
-    return _struct_hi2IB
+_struct_hi2I2B = None
+def _get_struct_hi2I2B():
+    global _struct_hi2I2B
+    if _struct_hi2I2B is None:
+        _struct_hi2I2B = struct.Struct("<hi2I2B")
+    return _struct_hi2I2B

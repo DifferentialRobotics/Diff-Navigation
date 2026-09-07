@@ -5,16 +5,22 @@
           TRAJ_ID
           START_TIME-VAL
           START_TIME
-          ORDER-VAL
-          ORDER
+          TRAJ_ORDER-VAL
+          TRAJ_ORDER
+          YAW_ORDER-VAL
+          YAW_ORDER
           COEF_X-VAL
           COEF_X
           COEF_Y-VAL
           COEF_Y
           COEF_Z-VAL
           COEF_Z
+          COEF_YAW-VAL
+          COEF_YAW
           DURATION-VAL
           DURATION
+          YAW_DURATION-VAL
+          YAW_DURATION
           TRAJ_TIMEOUT-VAL
           TRAJ_TIMEOUT
 ))

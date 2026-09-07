@@ -1,10 +1,6 @@
 #!/bin/zsh
 # =============================================================================
 # Diff-Navigation 统一启动脚本 —— 闭源版 diff_planner
-#
-# 与 navigation_open.sh 共用 config/navigation_config.yaml。
-# 公共包（faster_lio / ekf / px4ctrl / multipoint）来自 open，
-# diff_planner 来自 closed/install。
 # =============================================================================
 setopt shwordsplit
 
@@ -128,21 +124,12 @@ if [ "$LOGGER_ENABLED" = "true" ]; then
 fi
 
 # ---- 定位 & 规划 ----
-if [ "$LOC_MODE" = "vio" ]; then
-    # VIO 闭源 launch 仍由 closed/install 提供；当前只统一速度/加速度入口。
-    roslaunch realsense2_camera rs_camera.launch & sleep 10
-    roslaunch vins vins_d435.launch & sleep 5
-    roslaunch diff_planner run_exp_single_vio.launch $CLOSED_PLANNER_ARGS & sleep 3
-    roslaunch px4ctrl run_ctrl_vio.launch ctrl_param_file:="$CTRL_PARAM_FILE" & sleep 3
-    roslaunch multipoint multipointplan_exp_vio.launch $MULTIPOINT_ARGS & sleep 2
-else
-    LIDAR_LAUNCH=$(python3 "$SCRIPTS_DIR/generate_configs.py" lidar)
-    roslaunch faster_lio "$LIDAR_LAUNCH.launch" & sleep 8
-    roslaunch ekf ekf_lidar.launch & sleep 3
-    roslaunch diff_planner run_exp_single_lio.launch $CLOSED_PLANNER_ARGS & sleep 3
-    roslaunch px4ctrl run_ctrl_lio.launch ctrl_param_file:="$CTRL_PARAM_FILE" & sleep 3
-    roslaunch multipoint multipointplan_exp_lio.launch $MULTIPOINT_ARGS & sleep 2
-fi
+LIDAR_LAUNCH=$(python3 "$SCRIPTS_DIR/generate_configs.py" lidar)
+roslaunch faster_lio "$LIDAR_LAUNCH.launch" & sleep 8
+roslaunch ekf ekf_lidar.launch & sleep 3
+roslaunch diff_planner run_exp_single_lio.launch $CLOSED_PLANNER_ARGS & sleep 3
+roslaunch px4ctrl run_ctrl_lio.launch ctrl_param_file:="$CTRL_PARAM_FILE" & sleep 3
+roslaunch multipoint multipointplan_exp_lio.launch $MULTIPOINT_ARGS & sleep 2
 
 # ---- 公共: 可视化 ----
 rospack list 2>/dev/null | grep -q '^usb_cam ' && roslaunch usb_cam usb_cam.launch & sleep 3 || echo "usb_cam 未安装, 跳过"

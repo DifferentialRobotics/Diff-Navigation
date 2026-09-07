@@ -4,5 +4,5 @@ Name: diff_planner
 Description: Description of diff_planner
 Version: 0.0.0
 Cflags: -I${prefix}/include
-Libs: -L${prefix}/lib -ldiff_planner
+Libs: -L${prefix}/lib 
 Requires: plan_env path_searching traj_opt traj_utils corridor_gen

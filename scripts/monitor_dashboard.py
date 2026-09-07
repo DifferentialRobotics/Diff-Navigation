@@ -107,6 +107,8 @@ class ROSWorker(QThread):
         super().__init__()
         self._topic_timestamps = {}
         self._topic_last_msg_time = {}
+        self._last_hz_emit_time = {}
+        self._last_planner_emit_time = {}
         self._hz_window = 3.0
 
     def run(self):
@@ -259,8 +261,15 @@ class ROSWorker(QThread):
         """接收 /rosout 全部日志, 加上 [节点名] 前缀"""
         try:
             name = msg.name if hasattr(msg, 'name') else 'unknown'
+            if not any(k in name for k in ('diff_planner', 'traj_server', 'multipointplan')):
+                return
             text = msg.msg if hasattr(msg, 'msg') else str(msg)
             level = msg.level if hasattr(msg, 'level') else 2
+            now = time.time()
+            last_emit = self._last_planner_emit_time.get(name, 0.0)
+            if now - last_emit < 0.2:
+                return
+            self._last_planner_emit_time[name] = now
             self.planner_log_signal.emit(f"[{name}] {text}", level)
         except Exception:
             pass
@@ -277,6 +286,10 @@ class ROSWorker(QThread):
             while timestamps and timestamps[0] < cutoff:
                 timestamps.popleft()
             hz = len(timestamps) / self._hz_window if timestamps else 0.0
+            last_emit = self._last_hz_emit_time.get(topic_name, 0.0)
+            if now - last_emit < 0.5:
+                return
+            self._last_hz_emit_time[topic_name] = now
             self.topic_hz_signal.emit(topic_name, hz)
         return callback
 
@@ -534,11 +547,6 @@ class MonitorWindow(QMainWindow):
         self._topic_timeout_timer.timeout.connect(self._check_topic_timeout)
         self._topic_timeout_timer.start(1500)
 
-        # 遥控器状态轮询：即使中途上电/断电，也能自动刷新状态。
-        self._rc_poll_timer = QTimer()
-        self._rc_poll_timer.timeout.connect(self._refresh_rc_label)
-        self._rc_poll_timer.start(1000)
-
         self._log_event("监控面板已启动，等待 ROS 连接...")
 
     # ==================================================================
@@ -633,15 +641,38 @@ class MonitorWindow(QMainWindow):
         mavros_mode = getattr(self, '_last_mavros_mode', None)
         mavros_state_last = getattr(self, '_mavros_state_last_time', 0)
         now = time.time()
+
+        # 急停拥有最高优先级，任何 profile 下都优先显示。
+        if ch and len(ch) > 6 and ch[6] >= 1900:
+            return "急停", "#f38ba8"
+
+        # run_lio 只关心 /mavros/state.mode，不依赖遥控器是否上电。
+        if MONITOR_PROFILE == 'run_lio':
+            if mavros_state_last > 0 and now - mavros_state_last > 2.0:
+                return "遥控器已断开", "#f38ba8"
+            if mavros_mode == "OFFBOARD":
+                return "机载控制-轨迹跟随", "#a6e3a1"
+            if mavros_mode == "POSCTL":
+                return "手动飞行-光流", "#f9e2af"
+            if mavros_mode == "STABILIZED":
+                return "手动飞行-自稳", "#f9e2af"
+            if mavros_mode is not None:
+                return f"未知模式({mavros_mode})", "#f38ba8"
+            return "未连接", "#f38ba8"
+
         rc_last = self._ros_worker._topic_last_msg_time.get('/mavros/rc/in', 0)
-        rc_connected = rc_last > 0 and now - rc_last <= 2.0 and bool(ch)
+        rc_recent = rc_last > 0 and now - rc_last <= 2.0
+        rc_valid = bool(ch) and len(ch) >= 7 and any(v > 0 for v in ch)
+        rc_connected = rc_recent and rc_valid
 
         if not rc_connected:
             return "遥控器未连接", "#f38ba8"
-        if ch and len(ch) > 6 and ch[6] >= 1900:
-            return "急停", "#f38ba8"
         if mavros_state_last > 0 and now - mavros_state_last > 2.0:
             return "遥控器已断开", "#f38ba8"
+        ch5 = ch[4] if ch and len(ch) > 4 else 0
+        ch6 = ch[5] if ch and len(ch) > 5 else 0
+        if ch5 >= 1800:
+            return ("机载控制-悬停", "#a6e3a1") if ch6 <= 1000 else ("机载控制-轨迹跟随", "#a6e3a1")
         if mavros_mode == "OFFBOARD":
             return "机载控制-轨迹跟随", "#a6e3a1"
         if mavros_mode == "POSCTL":
@@ -675,11 +706,12 @@ class MonitorWindow(QMainWindow):
         """只刷新遥控器状态标签，供轮询定时器调用。"""
         if not hasattr(self, '_rc_label'):
             return
+        was_locked = self._rc_transition_locked
         rc_text, rc_color = self._get_effective_rc_status()
         self._rc_label.setText(rc_text)
         self._rc_label.setStyleSheet(
             f"color: {rc_color}; font-family: Monospace; font-size: 14px; font-weight: bold;")
-        if self._rc_transition_locked:
+        if self._rc_transition_locked and not was_locked:
             self._update_rc_fs_hint()
 
     def _update_rc_fs_hint(self):
@@ -687,6 +719,18 @@ class MonitorWindow(QMainWindow):
         # 1. 健康检查 (最高优先级, 覆盖一切)
         if self._apply_health_hint():
             return
+
+        rc_text, rc_color = self._get_effective_rc_status()
+
+        # 如果之前因为“遥控器未连接/已断开”锁定了提示，现在遥控器恢复连接，则解锁。
+        if self._hint_locked and self._locked_hint_text and (
+            "遥控器已断开" in self._locked_hint_text or
+            "遥控器未连接" in self._locked_hint_text or
+            "未连接" in self._locked_hint_text
+        ):
+            if rc_text not in ("遥控器未连接", "遥控器已断开", "未连接"):
+                self._hint_locked = False
+                self._locked_hint_text = ""
 
         # 2. 锁定提示
         if self._hint_locked:
@@ -703,8 +747,6 @@ class MonitorWindow(QMainWindow):
         z = self._current_pos[2] if self._current_pos else 0.0
 
         # ---- 遥控器/飞行模式状态 ----
-        rc_text, rc_color = self._get_effective_rc_status()
-
         self._rc_label.setText(rc_text)
         self._rc_label.setStyleSheet(f"color: {rc_color}; font-family: Monospace; font-size: 14px; font-weight: bold;")
 
@@ -866,6 +908,7 @@ class MonitorWindow(QMainWindow):
         # RC 遥控器超时检测
         rc_last = self._ros_worker._topic_last_msg_time.get('/mavros/rc/in', 0)
         self._rc_timeout = (rc_last > 0 and now - rc_last > 2.0)
+        self._refresh_rc_label()
 
         # 里程计超时: 清空位置和距离显示
         if self._last_odom_time > 0 and now - self._last_odom_time > 3.0:

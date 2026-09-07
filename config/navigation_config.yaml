@@ -2,20 +2,14 @@
 # Diff-Navigation 统一用户配置
 # 本文件由开源 navigation_open.sh 和闭源 navigation_closed.sh 共同读取。
 # =============================================================================
-
-# 定位模式: lio=激光雷达定位, vio=视觉定位
-localization_mode: lio
-
 # ---------------------------------------------------------------------------
 # 闭源 planner 参数，仅 navigation_closed.sh 使用
 # ---------------------------------------------------------------------------
 closed_planner:
-  max_vel: 1.0                         # 闭源 planner 最大飞行速度 (m/s)
+  max_vel: 2.0                         # 闭源 planner 最大飞行速度 (m/s)
   max_acc: 4.0                         # 闭源 planner 最大加速度 (m/s^2)
   max_jer: 20.0                        # 最大 jerk
-  yaw_mode: 0                          # 0=到点后旋转yaw, 1=途中保持目标yaw
-  yaw_dot_max: 3.0                     # 最大偏航角速度 (rad/s)
-  yaw_dot_dot_max: 3.0                 # 最大偏航角加速度 (rad/s^2)
+  yaw_dot_max: 3.14                    # 最大偏航角速度 (rad/s)
 
 # ---------------------------------------------------------------------------
 # 开源 planner 参数，仅 navigation_open.sh 使用

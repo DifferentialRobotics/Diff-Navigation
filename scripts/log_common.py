@@ -258,6 +258,13 @@ def get_hint(rc_text, fs_text, channels, px4_state, profile='default'):
         else:
             return ('遥控器已断开连接，无人机可能进入失控保护，请立即检查遥控器！', red)
 
+    # 1d. 遥控器未连接
+    if rc_text == '遥控器未连接':
+        if fs_text == '手动控制':
+            return ('遥控器已断开连接，无法自主起飞，请检查遥控器电源和连接！', red)
+        else:
+            return ('遥控器已断开连接，无人机可能进入失控保护，请立即检查遥控器！', red)
+
     # 1b. 未连接 + 手动控制
     if rc_text == '未连接' and fs_text == '手动控制':
         return ('遥控器处于未连接状态，无法自主起飞，请检查遥控器连接！', red)
@@ -272,7 +279,7 @@ def get_hint(rc_text, fs_text, channels, px4_state, profile='default'):
 
     # 3. 机载悬停 + 手动控制
     if rc_text == '机载控制-悬停' and fs_text == '手动控制':
-        return ('遥控器未处于跟随轨迹状态，无法自主起飞，请检查遥控器SE通道！', red)
+        return ('遥控器处于手动状态，无法自主起飞，请检查遥控器SB通道并重启程序！', red)
 
     # 4. 跟随轨迹 + 手动控制
     if rc_text == '机载控制-跟随轨迹' and fs_text == '手动控制':
@@ -313,3 +320,4 @@ def get_safety_params():
         planner.get('virtual_ceil', 2.0),
         planner.get('virtual_ground', 0.1),
     )
+

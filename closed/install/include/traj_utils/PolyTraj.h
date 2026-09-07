@@ -27,22 +27,28 @@ struct PolyTraj_
     : drone_id(0)
     , traj_id(0)
     , start_time()
-    , order(0)
+    , traj_order(0)
+    , yaw_order(0)
     , coef_x()
     , coef_y()
     , coef_z()
+    , coef_yaw()
     , duration()
+    , yaw_duration()
     , traj_timeout(0.0)  {
     }
   PolyTraj_(const ContainerAllocator& _alloc)
     : drone_id(0)
     , traj_id(0)
     , start_time()
-    , order(0)
+    , traj_order(0)
+    , yaw_order(0)
     , coef_x(_alloc)
     , coef_y(_alloc)
     , coef_z(_alloc)
+    , coef_yaw(_alloc)
     , duration(_alloc)
+    , yaw_duration(_alloc)
     , traj_timeout(0.0)  {
   (void)_alloc;
     }
@@ -58,8 +64,11 @@ struct PolyTraj_
    typedef ros::Time _start_time_type;
   _start_time_type start_time;
 
-   typedef uint8_t _order_type;
-  _order_type order;
+   typedef uint8_t _traj_order_type;
+  _traj_order_type traj_order;
+
+   typedef uint8_t _yaw_order_type;
+  _yaw_order_type yaw_order;
 
    typedef std::vector<float, typename std::allocator_traits<ContainerAllocator>::template rebind_alloc<float>> _coef_x_type;
   _coef_x_type coef_x;
@@ -70,8 +79,14 @@ struct PolyTraj_
    typedef std::vector<float, typename std::allocator_traits<ContainerAllocator>::template rebind_alloc<float>> _coef_z_type;
   _coef_z_type coef_z;
 
+   typedef std::vector<float, typename std::allocator_traits<ContainerAllocator>::template rebind_alloc<float>> _coef_yaw_type;
+  _coef_yaw_type coef_yaw;
+
    typedef std::vector<float, typename std::allocator_traits<ContainerAllocator>::template rebind_alloc<float>> _duration_type;
   _duration_type duration;
+
+   typedef std::vector<float, typename std::allocator_traits<ContainerAllocator>::template rebind_alloc<float>> _yaw_duration_type;
+  _yaw_duration_type yaw_duration;
 
    typedef float _traj_timeout_type;
   _traj_timeout_type traj_timeout;
@@ -108,11 +123,14 @@ bool operator==(const ::traj_utils::PolyTraj_<ContainerAllocator1> & lhs, const 
   return lhs.drone_id == rhs.drone_id &&
     lhs.traj_id == rhs.traj_id &&
     lhs.start_time == rhs.start_time &&
-    lhs.order == rhs.order &&
+    lhs.traj_order == rhs.traj_order &&
+    lhs.yaw_order == rhs.yaw_order &&
     lhs.coef_x == rhs.coef_x &&
     lhs.coef_y == rhs.coef_y &&
     lhs.coef_z == rhs.coef_z &&
+    lhs.coef_yaw == rhs.coef_yaw &&
     lhs.duration == rhs.duration &&
+    lhs.yaw_duration == rhs.yaw_duration &&
     lhs.traj_timeout == rhs.traj_timeout;
 }
 
@@ -170,12 +188,12 @@ struct MD5Sum< ::traj_utils::PolyTraj_<ContainerAllocator> >
 {
   static const char* value()
   {
-    return "5ab2d87dbf376e62d1d9dcaa042c72cd";
+    return "236686d226eea6f53b2f5ace710de19f";
   }
 
   static const char* value(const ::traj_utils::PolyTraj_<ContainerAllocator>&) { return value(); }
-  static const uint64_t static_value1 = 0x5ab2d87dbf376e62ULL;
-  static const uint64_t static_value2 = 0xd1d9dcaa042c72cdULL;
+  static const uint64_t static_value1 = 0x236686d226eea6f5ULL;
+  static const uint64_t static_value2 = 0x3b2f5ace710de19fULL;
 };
 
 template<class ContainerAllocator>
@@ -198,11 +216,14 @@ struct Definition< ::traj_utils::PolyTraj_<ContainerAllocator> >
 "int32 traj_id\n"
 "time start_time\n"
 "\n"
-"uint8 order\n"
+"uint8 traj_order\n"
+"uint8 yaw_order\n"
 "float32[] coef_x\n"
 "float32[] coef_y\n"
 "float32[] coef_z\n"
+"float32[] coef_yaw\n"
 "float32[] duration\n"
+"float32[] yaw_duration\n"
 "float32 traj_timeout\n"
 ;
   }
@@ -225,11 +246,14 @@ namespace serialization
       stream.next(m.drone_id);
       stream.next(m.traj_id);
       stream.next(m.start_time);
-      stream.next(m.order);
+      stream.next(m.traj_order);
+      stream.next(m.yaw_order);
       stream.next(m.coef_x);
       stream.next(m.coef_y);
       stream.next(m.coef_z);
+      stream.next(m.coef_yaw);
       stream.next(m.duration);
+      stream.next(m.yaw_duration);
       stream.next(m.traj_timeout);
     }
 
@@ -255,8 +279,10 @@ struct Printer< ::traj_utils::PolyTraj_<ContainerAllocator> >
     Printer<int32_t>::stream(s, indent + "  ", v.traj_id);
     s << indent << "start_time: ";
     Printer<ros::Time>::stream(s, indent + "  ", v.start_time);
-    s << indent << "order: ";
-    Printer<uint8_t>::stream(s, indent + "  ", v.order);
+    s << indent << "traj_order: ";
+    Printer<uint8_t>::stream(s, indent + "  ", v.traj_order);
+    s << indent << "yaw_order: ";
+    Printer<uint8_t>::stream(s, indent + "  ", v.yaw_order);
     s << indent << "coef_x[]" << std::endl;
     for (size_t i = 0; i < v.coef_x.size(); ++i)
     {
@@ -275,11 +301,23 @@ struct Printer< ::traj_utils::PolyTraj_<ContainerAllocator> >
       s << indent << "  coef_z[" << i << "]: ";
       Printer<float>::stream(s, indent + "  ", v.coef_z[i]);
     }
+    s << indent << "coef_yaw[]" << std::endl;
+    for (size_t i = 0; i < v.coef_yaw.size(); ++i)
+    {
+      s << indent << "  coef_yaw[" << i << "]: ";
+      Printer<float>::stream(s, indent + "  ", v.coef_yaw[i]);
+    }
     s << indent << "duration[]" << std::endl;
     for (size_t i = 0; i < v.duration.size(); ++i)
     {
       s << indent << "  duration[" << i << "]: ";
       Printer<float>::stream(s, indent + "  ", v.duration[i]);
+    }
+    s << indent << "yaw_duration[]" << std::endl;
+    for (size_t i = 0; i < v.yaw_duration.size(); ++i)
+    {
+      s << indent << "  yaw_duration[" << i << "]: ";
+      Printer<float>::stream(s, indent + "  ", v.yaw_duration[i]);
     }
     s << indent << "traj_timeout: ";
     Printer<float>::stream(s, indent + "  ", v.traj_timeout);

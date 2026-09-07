@@ -7,9 +7,6 @@
 [submodule "open/src/faster-lio"]
 	path = open/src/faster-lio
 	url = ../faster-lio.git
-[submodule "open/src/vins-fusion-gpu"]
-	path = open/src/vins-fusion-gpu
-	url = ../vins-fusion-gpu.git
 [submodule "open/src/utils"]
 	path = open/src/utils
 	url = ../utils.git
