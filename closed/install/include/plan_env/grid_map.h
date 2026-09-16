@@ -287,6 +287,7 @@ private:
   inline void changeBiggerInfBuf(const bool dir, const int inf_buf_idx, const Eigen::Vector3i global_idx);
   inline void changeUnknownInfBuf(const bool dir, const int inf_buf_idx, const Eigen::Vector3i global_idx);
   inline bool isUnknownAtBufIdx(const int buf_id) const;
+  inline double currentOccupancyThreshold() const;
   inline int setCacheOccupancy(Eigen::Vector3d pos, int occ);
   Eigen::Vector3d closetPointInMap(const Eigen::Vector3d &pt, const Eigen::Vector3d &camera_pt);
   void testIndexingCost();
@@ -616,6 +617,12 @@ inline Eigen::Vector3i GridMap::infBufIdx2GlobalIdx(size_t address)
   return Eigen::Vector3i(xid_global, yid_global, zid_global);
 }
 
+inline double GridMap::currentOccupancyThreshold() const
+{
+  return md_.use_lidar_prob_for_update_ ? mp_.lidar_min_occupancy_log_
+                                        : mp_.min_occupancy_log_;
+}
+
 inline int GridMap::getOccupancy(Eigen::Vector3d pos)
 {
   if (mp_.enable_virtual_wall_ && (pos(2) >= mp_.virtual_ceil_ || pos(2) <= mp_.virtual_ground_))
@@ -627,7 +634,7 @@ inline int GridMap::getOccupancy(Eigen::Vector3d pos)
   if (isUnknown(pos))
     return -1;
 
-  return md_.occupancy_buffer_[globalIdx2BufIdx(pos2GlobalIdx(pos))] > mp_.min_occupancy_log_ ? 1 : 0;
+  return md_.occupancy_buffer_[globalIdx2BufIdx(pos2GlobalIdx(pos))] >= currentOccupancyThreshold() ? 1 : 0;
 }
 
 inline double GridMap::getActiveNearUnknownCollisionBoxSize() const

@@ -1,6 +1,6 @@
 <launch>
     <arg name="odom_topic" value="/ekf/ekf_odom"/>
-    <arg name="drone_id" value="$(env DRONE_ID)"/>
+    <arg name="drone_id"  value="$(env DRONE_ID)"/>
     <arg name="max_vel" default="2.0"/>
     <arg name="max_acc" default="4.0"/>
     <arg name="max_jer" default="20.0"/>

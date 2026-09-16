@@ -12,22 +12,22 @@
     <arg name="max_acc" default="4.0"/>
     <arg name="max_jer" default="20.0"/>
     <arg name="planning_horizon" default="15.0"/>
-    <arg name="point_num" default="1"/>
-    <arg name="target0_x" default="0.0"/>
-    <arg name="target0_y" default="0.0"/>
-    <arg name="target0_z" default="0.0"/>
-    <arg name="target1_x" default="0.0"/>
-    <arg name="target1_y" default="0.0"/>
-    <arg name="target1_z" default="0.0"/>
-    <arg name="target2_x" default="0.0"/>
-    <arg name="target2_y" default="0.0"/>
-    <arg name="target2_z" default="0.0"/>
-    <arg name="target3_x" default="0.0"/>
-    <arg name="target3_y" default="0.0"/>
-    <arg name="target3_z" default="0.0"/>
-    <arg name="target4_x" default="0.0"/>
+    <arg name="point_num" default="5"/>
+    <arg name="target0_x" default="5.0"/>
+    <arg name="target0_y" default="2.0"/>
+    <arg name="target0_z" default="0.8"/>
+    <arg name="target1_x" default="5.0"/>
+    <arg name="target1_y" default="-1.0"/>
+    <arg name="target1_z" default="0.8"/>
+    <arg name="target2_x" default="5.0"/>
+    <arg name="target2_y" default="2.0"/>
+    <arg name="target2_z" default="0.8"/>
+    <arg name="target3_x" default="5.0"/>
+    <arg name="target3_y" default="-1.0"/>
+    <arg name="target3_z" default="0.8"/>
+    <arg name="target4_x" default="2.20"/>
     <arg name="target4_y" default="0.0"/>
-    <arg name="target4_z" default="0.0"/>
+    <arg name="target4_z" default="0.8"/>
     <!-- topic of your odometry such as VIO or LIO -->
     <arg name="odom_topic"/>
     <arg name="cloud_topic"/>
