@@ -113,6 +113,9 @@ namespace diff_planner
     /* planning algorithm parameters */
     double max_vel_, max_acc_;     // physical limits
     double max_yaw_rate_;
+    double touch_goal_dist_;
+    double executable_endpoint_tolerance_;
+    double terminal_yaw_tolerance_;
     double polyTraj_piece_length;  // distance between adjacient B-spline control points
     double feasibility_tolerance_; // permitted ratio of vel/acc exceeding limits
     double planning_horizon_;

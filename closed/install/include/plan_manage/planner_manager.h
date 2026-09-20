@@ -95,6 +95,7 @@ namespace diff_planner
     Eigen::Vector3d current_yaw_state_{Eigen::Vector3d::Zero()};
     bool current_terminal_yaw_valid_{false};
     double current_terminal_yaw_{0.0};
+    bool current_traj_uses_terminal_yaw_{false};
 
     int continous_failures_count_{0};
 

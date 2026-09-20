@@ -160,6 +160,9 @@
         <param name="manager/max_vel" value="$(arg max_vel)" type="double"/>
         <param name="manager/max_acc" value="$(arg max_acc)" type="double"/>
         <param name="manager/max_yaw_rate" value="$(arg yaw_dot_max)" type="double"/>
+        <param name="manager/touch_goal_dist" value="0.5" type="double"/>
+        <param name="manager/executable_endpoint_tolerance" value="0.05" type="double"/>
+        <param name="manager/terminal_yaw_tolerance" value="0.05" type="double"/>
         <param name="manager/polyTraj_piece_length" value="2.4" type="double"/>
         <param name="manager/feasibility_tolerance" value="0.05" type="double"/>
         <param name="manager/planning_horizon" value="$(arg planning_horizon)" type="double"/>
