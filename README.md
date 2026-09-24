@@ -1,4 +1,4 @@
-# Diff-Navigation v1.4.3
+# Diff-Navigation v1.4.4
 
 ## 概述
 **Diff-Navigation** 是为**微分智飞**公司旗下教育无人机子品牌**非凸空间**适配的导航避障算法。其基于开源算法 **[EGO-Planner-v2](https://github.com/ZJU-FAST-Lab/EGO-Planner-v2)** ，并由原班人马深度参与算法优化。在继承 **EGO-Planner** 优秀框架的基础上，针对教育无人机平台的特殊需求进行了全面适配和增强，旨在提供更稳定、更可靠的科研体验。
@@ -7,7 +7,7 @@
 
 ### 1.拉取代码
   ```
-  git clone --recursive -b v1.4.3 https://gitee.com/DifferentialRobotics/Diff-Navigation.git
+  git clone --recursive -b v1.4.4 https://gitee.com/DifferentialRobotics/Diff-Navigation.git
   ```
  
 ### 2.编译开源代码

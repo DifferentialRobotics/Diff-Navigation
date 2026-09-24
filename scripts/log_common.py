@@ -73,7 +73,7 @@ def get_monitor_topics(loc_mode=None):
         return [
             ('原始点云',          '/livox/lidar', 10.0),
             ('imu',              '/mavros/imu/data', 200.0),
-            ('聚类点云',          '/laserMapping/cloud_registered', 10.0),
+            ('配准点云',          '/laserMapping/cloud_registered', 10.0),
             ('原始里程计',        '/laserMapping/odometry', 10.0),
             ('融合里程计',        '/ekf/ekf_odom', 200.0),
         ]
