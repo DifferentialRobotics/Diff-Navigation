@@ -19,6 +19,9 @@ PROJECT_ROOT = os.path.dirname(SCRIPT_DIR)
 OPEN_DIR = os.path.join(PROJECT_ROOT, 'open')
 CONFIG_PATH = os.path.join(PROJECT_ROOT, 'config', 'navigation_config.yaml')
 
+sys.path.insert(0, SCRIPT_DIR)
+from lidar_model import resolve_model
+
 
 def get_value(config, key_path):
     keys = key_path.split('.')
@@ -92,7 +95,7 @@ def main():
         print(f'ENABLE_YAW_ALIGN={"true" if enable_ya else "false"}')
         print(f'YAW_ALIGN_THRESH={pl.get("yaw_align_thresh", 1.8)}')
 
-        print(f'LIDAR_MODEL={lidar.get("model", "mid360")}')
+        print(f'LIDAR_MODEL={resolve_model()[0]}')
         print(f'LOC_MODE={config.get("localization_mode", "lio")}')
         mon_enabled = monitor.get('enabled', True)
         print(f'MONITOR_ENABLED={"true" if mon_enabled else "false"}')

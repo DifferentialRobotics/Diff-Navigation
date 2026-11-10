@@ -1,4 +1,4 @@
-# Diff-Navigation v1.4.4
+# Diff-Navigation v1.4.5
 
 ## 概述
 **Diff-Navigation** 是为**微分智飞**公司旗下教育无人机子品牌**非凸空间**适配的导航避障算法。其基于开源算法 **[EGO-Planner-v2](https://github.com/ZJU-FAST-Lab/EGO-Planner-v2)** ，并由原班人马深度参与算法优化。在继承 **EGO-Planner** 优秀框架的基础上，针对教育无人机平台的特殊需求进行了全面适配和增强，旨在提供更稳定、更可靠的科研体验。
@@ -7,14 +7,35 @@
 
 ### 1.拉取代码
   ```
-  git clone --recursive -b v1.4.4 https://gitee.com/DifferentialRobotics/Diff-Navigation.git
+  git clone --recursive -b v1.4.5 https://gitee.com/DifferentialRobotics/Diff-Navigation.git
   ```
  
-### 2.编译开源代码
-  ```
-  cd ~/Diff-Navigation/open
-  catkin_make
-  ```
+### 2.安装 Livox-SDK2 并编译开源代码
+
+1. 首次使用，或需要支持 Mid-360s 时，先安装随代码提供的新版 SDK（已安装会自动跳过，可重复执行）：
+    ```
+    cd ~/Diff-Navigation
+    ./sh_files/install_livox_sdk2.sh
+    ```
+
+2. 编译开源代码：
+    ```
+    cd ~/Diff-Navigation/open
+    catkin_make
+    ```
+
+### 雷达型号说明（Mid-360 / Mid-360s）
+
+- 程序启动时会自动读取 `/etc/device_sn.xml` 中的 `<sku>`：
+- 如果 NX 上没有 `/etc/device_sn.xml`，默认启动 Mid-360。
+- 人工强制指定型号（优先级最高）：
+  编辑 `open/src/faster-lio/faster-lio/launch/mapping_mid360.launch`，
+  把 `manual_override` 改为 `true`，并按需设置 `lidar_model`：
+    ```xml
+    <arg name="manual_override" default="true"/>
+    <arg name="lidar_model" default="mid360s"/>  <!-- mid360 / mid360s -->
+    ```
+- 启动脚本会自动打印 `[信息] 雷达型号: ...`，可在终端确认当前使用的型号。
 
 ### 3.配置雷达外参
 
@@ -80,4 +101,24 @@
 相关代码均严格遵循原项目的开源许可协议使用，用户在使用本项目时，请务必遵守相应的许可证条款。
 
 # Q&A
+**Q: 启动时提示 “Livox-SDK2 版本过旧，不支持 Mid-360s” 怎么办？**
+
+A: 执行以下命令安装随代码提供的新版 SDK，然后重新启动：
+```
+cd ~/Diff-Navigation
+./sh_files/install_livox_sdk2.sh
+```
+如果刚更新过代码，安装完 SDK 后还需要重新编译：
+```
+cd ~/Diff-Navigation/open
+catkin_make
+```
+
+**Q: 启动时提示 “环境变量 LIDAR_IP 未设置” 怎么办？**
+
+A: 在 `~/.zshrc` 中添加雷达实际 IP，然后重新打开终端：
+```
+export LIDAR_IP=<雷达实际IP>
+```
+
 请随时提交问题或讨论，我们会在看到问题后尽快回复。

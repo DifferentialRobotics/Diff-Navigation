@@ -20,6 +20,9 @@ OPEN_DIR = os.path.join(PROJECT_ROOT, 'open')
 CONFIG_PATH = os.path.join(PROJECT_ROOT, 'config', 'navigation_config.yaml')
 SRC_DIR = os.path.join(OPEN_DIR, 'src')
 
+sys.path.insert(0, SCRIPT_DIR)
+from lidar_model import resolve_model, check_sdk
+
 # Track generated temp files for cleanup
 _temp_files = []
 
@@ -156,20 +159,32 @@ def generate_planner_yaw_align_args():
 
 
 def generate_lidar_args():
-    """Output the LiDAR launch file name based on model."""
+    """Output the LiDAR launch target (launch file + lidar_model arg).
+
+    Mid-360 / Mid-360s 由 lidar_model.py 决定（人工开关 > /etc/device_sn.xml >
+    默认 Mid-360），其它型号仍沿用 navigation_config.yaml 的 lidar.model。
+    """
     config = load_config()
     lidar = config.get('lidar', {})
-    model = lidar.get('model', 'mid360')
+    configured_model = lidar.get('model', 'mid360')
 
     mapping = {
-        'mid360': 'mapping_mid360',
         'avia': 'mapping_avia',
         'horizon': 'mapping_horizon',
         'velodyne': 'mapping_velodyne',
         'hesai': 'mapping_hesai',
         'ouster64': 'mapping_ouster64',
     }
-    print(mapping.get(model, 'mapping_mid360'))
+    if configured_model in mapping:
+        print(mapping[configured_model] + '.launch')
+        return
+
+    model, source = resolve_model()
+    if not check_sdk(model):
+        sys.exit(2)
+
+    print('mapping_mid360.launch lidar_model:=%s' % model)
+    print('[信息] 雷达型号: %s（来源: %s）' % (model, source), file=sys.stderr)
 
 
 def generate_localization_mode():

@@ -89,8 +89,9 @@ fi
 
 # ---- 定位 & 规划 ----
 export DRONE_ID=0
-LIDAR_LAUNCH=$(python3 "$SCRIPTS_DIR/generate_configs.py" lidar)
-roslaunch faster_lio "$LIDAR_LAUNCH.launch" & sleep 8
+LIDAR_TARGET=$(python3 "$SCRIPTS_DIR/generate_configs.py" lidar) || exit 1
+echo "[信息] 雷达启动配置: $LIDAR_TARGET"
+roslaunch faster_lio ${=LIDAR_TARGET} & sleep 8
 roslaunch ekf ekf_lidar.launch & sleep 3
 roslaunch diff_planner run_exp_single_lio.launch $PLANNER_ARGS & sleep 3
 roslaunch px4ctrl run_ctrl_lio.launch ctrl_param_file:="$CTRL_PARAM_FILE" & sleep 3
