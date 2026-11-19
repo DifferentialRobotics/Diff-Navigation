@@ -2,16 +2,19 @@
 """
 雷达型号识别与 Livox-SDK2 能力检测
 
-自动识别规则:
-  读取 /etc/device_sn.xml 的 <sku>，计算 sku-1 的 Bit2（从 0 开始，mask 0b100）:
-      Bit2 = 1 -> Mid-360s
-      Bit2 = 0 -> Mid-360
-  文件缺失、无权限、解析失败、sku 非法（非数字或 < 1）时，默认 Mid-360。
-
-人工开关（优先级最高）:
-  open/src/faster-lio/faster-lio/launch/mapping_mid360.launch
-      <arg name="manual_override" default="false"/>
-      <arg name="lidar_model" default="mid360"/>
+判断优先级:
+  1. 人工开关（最高）:
+     open/src/faster-lio/faster-lio/launch/mapping_mid360.launch
+         <arg name="manual_override" default="false"/>
+         <arg name="lidar_model" default="mid360"/>
+  2. /etc/device_sn.xml 的 <encrypted_sn> 从左往右第 5-8 位:
+       AB04 -> Mid-360s（忽略 sku）
+       AB03 -> 读取 <sku>，计算 sku-1 的 Bit2（从 0 开始，mask 0b100）:
+                  Bit2 = 1 -> Mid-360s
+                  Bit2 = 0 -> Mid-360
+       其它、缺失或不足 8 位 -> 默认 Mid-360（不再参考 sku）
+  3. 文件缺失、无权限、解析失败 -> 默认 Mid-360。
+  AB03 下 sku 缺失/非法（非数字或 < 1）时，默认 Mid-360。
 
 用法:
   lidar_model.py resolve   # 只打印 mid360 / mid360s（供启动脚本使用）
@@ -48,23 +51,53 @@ MODEL_MID360 = "mid360"
 MODEL_MID360S = "mid360s"
 VALID_MODELS = (MODEL_MID360, MODEL_MID360S)
 
+# encrypted_sn 从左往右第 5-8 位（1 起始计数）
+SN_PREFIX_START = 4
+SN_PREFIX_END = 8
+SN_PREFIX_AB03 = "AB03"
+SN_PREFIX_AB04 = "AB04"
 
-def read_sku(xml_path=None):
-    """读取 device_sn.xml 中的 sku；读取或解析失败返回 None。"""
+
+def read_device_info(xml_path=None):
+    """一次解析 device_sn.xml，返回 (sku, encrypted_sn)。
+
+    sku 缺失或非法时为 None；encrypted_sn 缺失或为空时为 None；
+    文件读取或解析失败时返回 (None, None)。
+    """
     path = xml_path or DEVICE_SN_XML
     try:
         root = ET.parse(path).getroot()
     except (OSError, ET.ParseError):
-        return None
+        return None, None
 
+    sku = None
     node = root.find(".//sku")
-    if node is None or node.text is None:
+    if node is not None and node.text is not None:
+        try:
+            value = int(node.text.strip())
+        except (TypeError, ValueError):
+            value = None
+        if value is not None and value >= 1:
+            sku = value
+
+    encrypted_sn = None
+    node = root.find(".//encrypted_sn")
+    if node is not None and node.text is not None:
+        encrypted_sn = node.text.strip() or None
+
+    return sku, encrypted_sn
+
+
+def read_sku(xml_path=None):
+    """读取 device_sn.xml 中的 sku；读取或解析失败返回 None。"""
+    return read_device_info(xml_path)[0]
+
+
+def sn_prefix(encrypted_sn):
+    """取 encrypted_sn 第 5-8 位（转大写）；缺失或不足 8 位返回 None。"""
+    if not encrypted_sn or len(encrypted_sn) < SN_PREFIX_END:
         return None
-    try:
-        sku = int(node.text.strip())
-    except (TypeError, ValueError):
-        return None
-    return sku if sku >= 1 else None
+    return encrypted_sn[SN_PREFIX_START:SN_PREFIX_END].strip().upper()
 
 
 def sku_to_model(sku):
@@ -99,7 +132,7 @@ def read_manual_switch(launch_path=None):
 
 
 def resolve_model(xml_path=None, launch_path=None, verbose=True):
-    """按“人工开关 > device_sn.xml > 默认 Mid-360”的顺序确定型号。
+    """按“人工开关 > encrypted_sn 前缀 > sku > 默认 Mid-360”的顺序确定型号。
 
     返回 (model, source_desc)。
     """
@@ -114,23 +147,50 @@ def resolve_model(xml_path=None, launch_path=None, verbose=True):
                 file=sys.stderr,
             )
 
-    sku = read_sku(xml_path)
-    if sku is None:
-        path = xml_path or DEVICE_SN_XML
-        if verbose:
-            if os.path.exists(path):
-                print(
-                    "[警告] 无法从 %s 读取有效的 sku，默认使用 Mid-360。" % path,
-                    file=sys.stderr,
-                )
-            else:
-                print(
-                    "[信息] 未找到 %s，默认使用 Mid-360。" % path,
-                    file=sys.stderr,
-                )
-        return MODEL_MID360, "默认 (未找到或无法解析 device_sn.xml)"
+    path = xml_path or DEVICE_SN_XML
+    sku, encrypted_sn = read_device_info(xml_path)
+    prefix = sn_prefix(encrypted_sn)
 
-    return sku_to_model(sku), "device_sn.xml sku=%d" % sku
+    if prefix == SN_PREFIX_AB04:
+        return (
+            MODEL_MID360S,
+            "device_sn.xml encrypted_sn 前缀 AB04（强制 Mid-360s）",
+        )
+
+    if prefix == SN_PREFIX_AB03:
+        if sku is None:
+            if verbose:
+                print(
+                    "[警告] %s 的 encrypted_sn 前缀为 AB03，但 sku 缺失或非法，"
+                    "默认使用 Mid-360。" % path,
+                    file=sys.stderr,
+                )
+            return MODEL_MID360, "device_sn.xml 前缀 AB03，sku 无效，默认 Mid-360"
+        return sku_to_model(sku), "device_sn.xml 前缀 AB03，sku=%d" % sku
+
+    if verbose:
+        if not os.path.exists(path):
+            print(
+                "[信息] 未找到 %s，默认使用 Mid-360。" % path,
+                file=sys.stderr,
+            )
+        elif encrypted_sn is None:
+            print(
+                "[警告] 无法从 %s 读取有效的 encrypted_sn，默认使用 Mid-360。"
+                % path,
+                file=sys.stderr,
+            )
+        else:
+            print(
+                "[警告] %s 的 encrypted_sn 前缀 '%s' 未识别"
+                "（仅支持 AB03/AB04），默认使用 Mid-360，不再参考 sku。"
+                % (path, prefix or "<不足8位>"),
+                file=sys.stderr,
+            )
+
+    if prefix is None:
+        return MODEL_MID360, "默认 (encrypted_sn 缺失或无法识别)"
+    return MODEL_MID360, "默认 (encrypted_sn 前缀 %s 未识别)" % prefix
 
 
 def read_sdk_version(header_path=None):
@@ -238,7 +298,7 @@ def check_sdk(model, header_path=None, lib_path=None):
 
 
 def selftest():
-    """枚举 sku 范围并用临时文件验证回落逻辑。"""
+    """枚举 sku 范围并用临时文件验证前缀、回落与人工开关逻辑。"""
     failures = []
 
     for sku in range(1, 33):
@@ -247,56 +307,128 @@ def selftest():
         if actual != expected:
             failures.append("sku=%d 期望 %s，实际 %s" % (sku, expected, actual))
 
-    with tempfile.TemporaryDirectory() as tmp:
-        def write(name, content):
-            path = os.path.join(tmp, name)
-            with open(path, "w") as f:
-                f.write(content)
-            return path
+    def write(tmp, name, content):
+        path = os.path.join(tmp, name)
+        with open(path, "w") as f:
+            f.write(content)
+        return path
 
-        good = write(
-            "good.xml",
-            '<?xml version="1.0" encoding="UTF-8"?>\n'
-            "<device_sn><encrypted_sn>X</encrypted_sn><sku>15</sku></device_sn>\n",
+    def device_xml(sn=None, sku=None):
+        parts = ["<device_sn>"]
+        if sn is not None:
+            parts.append("<encrypted_sn>%s</encrypted_sn>" % sn)
+        if sku is not None:
+            parts.append("<sku>%s</sku>" % sku)
+        parts.append("</device_sn>")
+        return "".join(parts)
+
+    with tempfile.TemporaryDirectory() as tmp:
+        ab03 = write(tmp, "ab03.xml", device_xml("DB0TAB03VSX3L3ZH82HC", 15))
+        if resolve_model(ab03, None, verbose=False)[0] != MODEL_MID360S:
+            failures.append("AB03 + sku=15 未识别为 mid360s")
+
+        ab03_low = write(
+            tmp, "ab03_low.xml", device_xml("DB0TAB03VSX3L3ZH82HC", 3)
         )
-        if read_sku(good) != 15:
+        if resolve_model(ab03_low, None, verbose=False)[0] != MODEL_MID360:
+            failures.append("AB03 + sku=3 未识别为 mid360")
+
+        ab03_no_sku = write(
+            tmp, "ab03_no_sku.xml", device_xml("DB0TAB03VSX3L3ZH82HC")
+        )
+        if resolve_model(ab03_no_sku, None, verbose=False)[0] != MODEL_MID360:
+            failures.append("AB03 缺 sku 应默认 mid360")
+
+        ab04 = write(tmp, "ab04.xml", device_xml("DB0TAB04VSX3L3ZH82HC", 3))
+        if resolve_model(ab04, None, verbose=False)[0] != MODEL_MID360S:
+            failures.append("AB04 + sku=3 未强制 mid360s")
+
+        ab04_no_sku = write(
+            tmp, "ab04_no_sku.xml", device_xml("DB0TAB04VSX3L3ZH82HC")
+        )
+        if resolve_model(ab04_no_sku, None, verbose=False)[0] != MODEL_MID360S:
+            failures.append("AB04 缺 sku 未强制 mid360s")
+
+        ab04_bad_sku = write(
+            tmp, "ab04_bad_sku.xml", device_xml("DB0TAB04VSX3L3ZH82HC", "abc")
+        )
+        if resolve_model(ab04_bad_sku, None, verbose=False)[0] != MODEL_MID360S:
+            failures.append("AB04 非法 sku 未强制 mid360s")
+
+        ab04_lower = write(
+            tmp, "ab04_lower.xml", device_xml("DB0Tab04VSX3L3ZH82HC", 3)
+        )
+        if resolve_model(ab04_lower, None, verbose=False)[0] != MODEL_MID360S:
+            failures.append("小写 ab04 未强制 mid360s")
+
+        unknown = write(
+            tmp, "unknown.xml", device_xml("DB0TAB05VSX3L3ZH82HC", 15)
+        )
+        if resolve_model(unknown, None, verbose=False)[0] != MODEL_MID360:
+            failures.append("未知前缀 + sku=15 应默认 mid360")
+
+        no_sn = write(tmp, "no_sn.xml", device_xml(None, 15))
+        if resolve_model(no_sn, None, verbose=False)[0] != MODEL_MID360:
+            failures.append("缺失 encrypted_sn + sku=15 应默认 mid360")
+
+        short_sn = write(tmp, "short_sn.xml", device_xml("DB0TAB0", 15))
+        if resolve_model(short_sn, None, verbose=False)[0] != MODEL_MID360:
+            failures.append("encrypted_sn 不足 8 位 + sku=15 应默认 mid360")
+
+        if read_sku(ab03) != 15:
             failures.append("正常 XML 未解析出 sku=15")
-        if resolve_model(good, None, verbose=False)[0] != MODEL_MID360S:
-            failures.append("正常 XML sku=15 未识别为 mid360s")
+        if sn_prefix("DB0TAB03VSX3L3ZH82HC") != "AB03":
+            failures.append("前缀解析未得到 AB03")
 
         if read_sku(os.path.join(tmp, "missing.xml")) is not None:
             failures.append("缺失 XML 应返回 None")
 
-        if read_sku(write("broken.xml", "<device_sn><sku>")) is not None:
+        if read_sku(write(tmp, "broken.xml", "<device_sn><sku>")) is not None:
             failures.append("损坏 XML 应返回 None")
 
         if read_sku(
-            write("text.xml", "<device_sn><sku>abc</sku></device_sn>")
+            write(tmp, "text.xml", "<device_sn><sku>abc</sku></device_sn>")
         ) is not None:
             failures.append("非数字 sku 应返回 None")
 
         if read_sku(
-            write("zero.xml", "<device_sn><sku>0</sku></device_sn>")
+            write(tmp, "zero.xml", "<device_sn><sku>0</sku></device_sn>")
         ) is not None:
             failures.append("sku=0 应返回 None")
 
-        launch_on = write(
-            "on.launch",
+        launch_manual_360 = write(
+            tmp,
+            "manual360.launch",
+            '<launch><arg name="manual_override" default="true"/>'
+            '<arg name="lidar_model" default="mid360"/></launch>',
+        )
+        if resolve_model(
+            ab04, launch_manual_360, verbose=False
+        )[0] != MODEL_MID360:
+            failures.append("人工开关 mid360 未优先于 AB04")
+
+        launch_manual_360s = write(
+            tmp,
+            "manual360s.launch",
             '<launch><arg name="manual_override" default="true"/>'
             '<arg name="lidar_model" default="mid360s"/></launch>',
         )
-        if resolve_model(good, launch_on, verbose=False)[0] != MODEL_MID360S:
-            failures.append("人工开关 mid360s 未生效")
+        if resolve_model(
+            ab03_low, launch_manual_360s, verbose=False
+        )[0] != MODEL_MID360S:
+            failures.append("人工开关 mid360s 未优先于 sku")
 
         launch_off = write(
+            tmp,
             "off.launch",
             '<launch><arg name="manual_override" default="false"/>'
             '<arg name="lidar_model" default="mid360"/></launch>',
         )
-        if resolve_model(good, launch_off, verbose=False)[0] != MODEL_MID360S:
-            failures.append("人工开关关闭时未回落到 XML")
+        if resolve_model(ab03, launch_off, verbose=False)[0] != MODEL_MID360S:
+            failures.append("人工开关关闭时未回落到自动识别")
 
         old_header = write(
+            tmp,
             "old_def.h",
             "#define LIVOX_LIDAR_SDK_MAJOR_VERSION 1\n"
             "#define LIVOX_LIDAR_SDK_MINOR_VERSION 2\n"
@@ -312,7 +444,10 @@ def selftest():
             print("[失败] %s" % item, file=sys.stderr)
         return False
 
-    print("[完成] lidar_model 自检通过（sku 1-32、XML 回落、人工开关、旧 SDK）。")
+    print(
+        "[完成] lidar_model 自检通过（sku 1-32、AB03/AB04 前缀、"
+        "XML 回落、人工开关、旧 SDK）。"
+    )
     return True
 
 
@@ -331,9 +466,12 @@ def main():
         return 0
     if command == "info":
         model, source = resolve_model()
+        _, encrypted_sn = read_device_info()
+        prefix = sn_prefix(encrypted_sn)
         supported, header_ok, lib_ok = sdk_supports_mid360s()
         print("雷达型号: %s" % model)
         print("判断来源: %s" % source)
+        print("encrypted_sn 前缀: %s" % (prefix or "未知"))
         print(
             "SDK 支持 Mid-360s: %s (header=%s, lib=%s)"
             % ("是" if supported else "否", header_ok, lib_ok)

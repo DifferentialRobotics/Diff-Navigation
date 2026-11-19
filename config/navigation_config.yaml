@@ -23,7 +23,6 @@ planner:
   yaw_dot_dot_max: 3.0                 # 最大偏航角加速度 (rad/s^2)
   enable_yaw_align: true               # yaw 预对准开关
   yaw_align_thresh: 1.8                # yaw 预对准触发阈值 (rad)
-  planning_horizon: 7.5                # 规划时域 (m)
   map_resolution: 0.2                  # 地图分辨率 (m)
   inflation_size: 0.4                  # 障碍物膨胀半径 (m)
   enable_virtual_wall: true            # 是否启用虚拟墙

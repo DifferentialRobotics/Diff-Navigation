@@ -85,7 +85,6 @@ def generate_planner_args():
     args.append(f'yaw_mode:={pl.get("yaw_mode", 0)}')
     args.append(f'yaw_dot_max:={pl.get("yaw_dot_max", 3.0)}')
     args.append(f'yaw_dot_dot_max:={pl.get("yaw_dot_dot_max", 3.0)}')
-    args.append(f'planning_horizon:={pl.get("planning_horizon", 7.5)}')
     args.append(f'map_resolution:={pl.get("map_resolution", 0.2)}')
     args.append(f'inflation_size:={pl.get("inflation_size", 0.4)}')
     args.append(f'local_map_size_x:={pl.get("local_map_size_x", 5.5)}')
@@ -161,8 +160,9 @@ def generate_planner_yaw_align_args():
 def generate_lidar_args():
     """Output the LiDAR launch target (launch file + lidar_model arg).
 
-    Mid-360 / Mid-360s 由 lidar_model.py 决定（人工开关 > /etc/device_sn.xml >
-    默认 Mid-360），其它型号仍沿用 navigation_config.yaml 的 lidar.model。
+    Mid-360 / Mid-360s 由 lidar_model.py 决定（人工开关 > encrypted_sn 前缀
+    AB04/AB03 > 默认 Mid-360），其它型号仍沿用 navigation_config.yaml 的
+    lidar.model。
     """
     config = load_config()
     lidar = config.get('lidar', {})

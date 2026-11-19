@@ -26,16 +26,24 @@
 
 ### 雷达型号说明（Mid-360 / Mid-360s）
 
-- 程序启动时会自动读取 `/etc/device_sn.xml` 中的 `<sku>`：
-- 如果 NX 上没有 `/etc/device_sn.xml`，默认启动 Mid-360。
-- 人工强制指定型号（优先级最高）：
-  编辑 `open/src/faster-lio/faster-lio/launch/mapping_mid360.launch`，
-  把 `manual_override` 改为 `true`，并按需设置 `lidar_model`：
+程序按以下优先级自动选择雷达驱动：
+
+1. **人工开关（最高）**：
+   编辑 `open/src/faster-lio/faster-lio/launch/mapping_mid360.launch`，
+   把 `manual_override` 改为 `true`，并按需设置 `lidar_model`：
     ```xml
     <arg name="manual_override" default="true"/>
     <arg name="lidar_model" default="mid360s"/>  <!-- mid360 / mid360s -->
     ```
-- 启动脚本会自动打印 `[信息] 雷达型号: ...`，可在终端确认当前使用的型号。
+2. **`/etc/device_sn.xml` 的 `<encrypted_sn>` 第 5-8 位**（从左往右数）：
+   - `AB04`：直接使用 Mid-360s，忽略 `<sku>`；
+   - `AB03`：读取 `<sku>`，按 `(sku - 1)` 的 Bit2（mask `0b100`）判断：
+     Bit2=1（如 sku=5-8、13-16）→ Mid-360s，Bit2=0（如 sku=1-4、9-12）→ Mid-360；
+   - 其它值、`encrypted_sn` 缺失或不足 8 位：默认 Mid-360，不再参考 `<sku>`。
+3. **文件缺失或解析失败**：默认 Mid-360。
+
+- 启动脚本会自动打印 `[信息] 雷达型号: ...`（含判断来源），可在终端确认当前使用的型号。
+- 直接执行 `roslaunch faster_lio mapping_mid360.launch` 不会自动识别，默认 Mid-360；请使用 `sh_files/` 下的启动脚本。
 
 ### 3.配置雷达外参
 
