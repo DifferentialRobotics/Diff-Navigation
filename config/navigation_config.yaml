@@ -12,7 +12,7 @@ closed_planner:
   yaw_dot_max: 5.7                     # 最大偏航角速度 (rad/s)
 
 # ---------------------------------------------------------------------------
-# 开源 planner 参数，仅 navigation_open.sh 使用
+# 开源 planner 参数，navigation_open.sh / run_all_with_car.sh 使用
 # ---------------------------------------------------------------------------
 planner:
   max_vel: 1.5                         # 最大飞行速度 (m/s)
@@ -23,8 +23,6 @@ planner:
   yaw_dot_dot_max: 3.0                 # 最大偏航角加速度 (rad/s^2)
   enable_yaw_align: true               # yaw 预对准开关
   yaw_align_thresh: 1.8                # yaw 预对准触发阈值 (rad)
-  map_resolution: 0.2                  # 地图分辨率 (m)
-  inflation_size: 0.4                  # 障碍物膨胀半径 (m)
   enable_virtual_wall: true            # 是否启用虚拟墙
   virtual_ceil: 2.0                    # 虚拟天花板高度 (m)
   virtual_ground: 0.1                  # 虚拟地板高度 (m)

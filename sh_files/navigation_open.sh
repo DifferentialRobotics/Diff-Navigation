@@ -46,8 +46,10 @@ MULTIPOINT_ARGS=$(python3 "$SCRIPTS_DIR/generate_configs.py" multipoint)
 YAW_ALIGN_ARGS=$(python3 "$SCRIPTS_DIR/generate_configs.py" planner_yaw_align)
 MULTIPOINT_ARGS="$MULTIPOINT_ARGS $YAW_ALIGN_ARGS"
 CTRL_PARAM_FILE=$(python3 "$SCRIPTS_DIR/generate_configs.py" px4ctrl)
+MACHINE_INFO=$(python3 "$SCRIPTS_DIR/generate_configs.py" machine_info)
 
 echo "=== Diff-Navigation 开源版 [$LOC_MODE] ==="
+echo "$MACHINE_INFO"
 echo "Planner args:    $PLANNER_ARGS"
 echo "Multipoint args: $MULTIPOINT_ARGS"
 echo ""

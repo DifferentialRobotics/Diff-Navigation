@@ -1,4 +1,4 @@
-# Diff-Navigation v1.4.6
+# Diff-Navigation v1.4.7
 
 ## 概述
 **Diff-Navigation** 是为**微分智飞**公司旗下教育无人机子品牌**非凸空间**适配的导航避障算法。其基于开源算法 **[EGO-Planner-v2](https://github.com/ZJU-FAST-Lab/EGO-Planner-v2)** ，并由原班人马深度参与算法优化。在继承 **EGO-Planner** 优秀框架的基础上，针对教育无人机平台的特殊需求进行了全面适配和增强，旨在提供更稳定、更可靠的科研体验。
@@ -7,7 +7,7 @@
 
 ### 1.拉取代码
   ```
-  git clone --recursive -b v1.4.6 https://gitee.com/DifferentialRobotics/Diff-Navigation.git
+  git clone --recursive -b v1.4.7 https://gitee.com/DifferentialRobotics/Diff-Navigation.git
   ```
  
 ### 2.安装 Livox-SDK2 并编译开源代码
@@ -47,13 +47,35 @@
 
 ### 3.配置雷达外参
 
-1. 在`~/Diff-Navigation/open/src/faster-lio/faster-lio/config/mid360.yaml`文件中配置好雷达外参`extrinsic_T`和`extrinsic_R`，并启动雷达定位脚本测试定位是否正常：
+1. 将仓库内的 `config/parameter.yaml` 复制到无人机 NX 主目录，并按实际安装情况填写外参：
+    ```
+    cp ~/Diff-Navigation/config/parameter.yaml ~/parameter.yaml
+    ```
+   程序启动时会优先读取 `~/parameter.yaml` 中的 `extrinsic_T`、`extrinsic_R`、`imu_body_T`、`imu_body_R`。
+   如果该文件不存在（或其中某项缺失），则使用
+   `open/src/faster-lio/faster-lio/config/mid360.yaml` 中的对应默认值。
+2. 启动雷达定位脚本测试定位是否正常：
     ```
     cd ~/Diff-Navigation
     ./sh_files/run_lio.sh
     ```
-2. 启动脚本后拿起无人机在空中晃动，并沿飞行场地行走一圈后放回原地，查看定位是否稳定。
-    
+3. 启动脚本后拿起无人机在空中晃动，并沿飞行场地行走一圈后放回原地，查看定位是否稳定。
+
+### 机型配置说明（非凸-α Pro / 非凸-C5）
+
+程序读取 `/etc/device_sn.xml` 中 `<encrypted_sn>` 从左往右第 5-8 位来选择机型配置：
+
+- `AB03`：非凸-α Pro，使用 `config/J30v2.yaml`；
+- `AB04`：非凸-C5，使用 `config/C5v3.yaml`；
+- 文件缺失、`encrypted_sn` 不足 8 位或前缀无法识别：默认使用 J30v2。
+
+`config/J30v2.yaml` 与 `config/C5v3.yaml` 中包含：
+
+- `planner.map_resolution` / `planner.inflation_size`（开源 planner 地图参数）；
+- `gain.Kp0-2` / `gain.Kv0-2`（px4ctrl 位置/速度增益）。
+
+启动脚本会自动打印 `[信息] 机型: ...`（含判断来源和配置文件路径），可在终端确认当前机型。
+
 ### 4. 雷达定位自主避障飞行
 
 
@@ -70,6 +92,9 @@
 
     # 启动雷达定位导航脚本(闭源版)
     ./sh_files/navigation_closed.sh
+
+    # 启动车/狗协同脚本 (需要 swarm_bridge、Localization_ws、yolo_ws 工作空间)
+    ./sh_files/run_all_with_car.sh
 
     ```
     > 注意：若没有执行规划任务需求只是测试程序，请保持无人机处于急停状态，以免误触遥控器导致无人机自动起飞！！！

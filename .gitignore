@@ -4,3 +4,5 @@ closed/devel/
 closed/src/
 open/build/
 open/devel/
+logs/
+scripts/__pycache__/

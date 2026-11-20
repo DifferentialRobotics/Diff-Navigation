@@ -1,33 +1,3 @@
-// =============================================================================
-// J30V2 闭源功能授权校验（设备指纹激活）—— ECID 版
-//
-//   闭源 diff_planner 程序启动时调用本模块校验授权：
-//     1. 定位并读取授权文件 license.key（JSON，含 device_id / fingerprint / mac）；
-//     2. 用厂商密钥（二进制内混淆存储）验证 HMAC-SHA256 签名，防止授权被篡改
-//        或从一台设备移植到另一台设备；
-//     3. 实时读取本机 SoC 的 ECID（Embedded Chip ID，eFuse 出厂烧录、芯片级
-//        唯一、不可修改），计算当前指纹，与授权文件内指纹逐一比对，
-//        仅 J30V2 且指纹一致的设备放行。
-//
-//   指纹 = SHA-256(ECID 文件原始字节)。ECID 由芯片 eFuse 熔断而成，不受
-//   重启/换电/网卡枚举影响，也无法通过改写 EEPROM 伪造，是比网卡 MAC、
-//   eMMC CID、DT 序列号更可靠的授权绑定依据（多候选路径兼容各 JetPack
-//   版本，见 ReadEcid()）。
-//
-//   本文件自包含（仅标准 C++），无第三方依赖，方便在无 ROS 环境下单独测试；
-//   校验逻辑编译进闭源二进制，无法通过修改外部脚本绕过。
-//
-//   ⚠️ 与 closed/generate_fingerprint.sh 的候选路径顺序和哈希算法必须一致，
-//      否则授权校验将失败。修改任一侧时须同步修改另一侧。
-//
-//   错误码：
-//     kOk                    = 0 校验通过
-//     kLicenseNotFound       = 1 未找到授权文件
-//     kLicenseParseError     = 2 授权文件格式错误
-//     kMacMismatch           = 3 授权签名校验失败（被篡改或伪造）
-//     kFingerprintMismatch   = 4 授权与当前设备指纹不一致（非本机授权）
-//     kHardwareUnavailable   = 5 无法读取 ECID（非 Jetson 平台）
-// =============================================================================
 #ifndef PLAN_MANAGE_LICENSE_CHECK_H_
 #define PLAN_MANAGE_LICENSE_CHECK_H_
 

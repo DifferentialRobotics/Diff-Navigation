@@ -24,7 +24,7 @@ done
 
 if [ -z "$ecid_path" ]; then
   echo "ERROR: 未能读取到 ECID（Embedded Chip ID），无法生成设备指纹。" >&2
-  echo "       请确认在 J30V2 无人机 NX 板卡（Jetson）上运行本脚本。" >&2
+  echo "       请确认在 非凸-α Pro NX 或 非凸-C5 Nano 板卡（Jetson）上运行本脚本。" >&2
   exit 1
 fi
 

@@ -22,6 +22,7 @@ SRC_DIR = os.path.join(OPEN_DIR, 'src')
 
 sys.path.insert(0, SCRIPT_DIR)
 from lidar_model import resolve_model, check_sdk
+from machine_model import DEFAULT_PLANNER, load_machine_config
 
 # Track generated temp files for cleanup
 _temp_files = []
@@ -65,6 +66,12 @@ def generate_px4ctrl():
     if gain:
         px4_params.setdefault('gain', {}).update(gain)
 
+    # 机型专用增益 (非凸-α Pro / 非凸-C5)，优先级高于 navigation_config 中的 gain
+    _, _, _, machine_cfg = load_machine_config(verbose=False)
+    machine_gain = machine_cfg.get('gain', {}) or {}
+    if machine_gain:
+        px4_params.setdefault('gain', {}).update(machine_gain)
+
     # Write to temp file
     tf = tempfile.NamedTemporaryFile(mode='w', suffix='.yaml', delete=False, prefix='px4ctrl_')
     yaml.dump(px4_params, tf, default_flow_style=False)
@@ -78,6 +85,10 @@ def generate_planner_args():
     config = load_config()
     pl = config.get('planner', {})
 
+    # map_resolution / inflation_size 由机型配置决定
+    _, _, _, machine_cfg = load_machine_config(verbose=False)
+    machine_planner = machine_cfg.get('planner', {}) or {}
+
     args = []
     args.append(f'max_vel:={pl.get("max_vel", 1.5)}')
     args.append(f'max_acc:={pl.get("max_acc", 3.0)}')
@@ -85,8 +96,8 @@ def generate_planner_args():
     args.append(f'yaw_mode:={pl.get("yaw_mode", 0)}')
     args.append(f'yaw_dot_max:={pl.get("yaw_dot_max", 3.0)}')
     args.append(f'yaw_dot_dot_max:={pl.get("yaw_dot_dot_max", 3.0)}')
-    args.append(f'map_resolution:={pl.get("map_resolution", 0.2)}')
-    args.append(f'inflation_size:={pl.get("inflation_size", 0.4)}')
+    args.append(f'map_resolution:={machine_planner.get("map_resolution", DEFAULT_PLANNER["map_resolution"])}')
+    args.append(f'inflation_size:={machine_planner.get("inflation_size", DEFAULT_PLANNER["inflation_size"])}')
     args.append(f'local_map_size_x:={pl.get("local_map_size_x", 5.5)}')
     args.append(f'local_map_size_y:={pl.get("local_map_size_y", 5.5)}')
     args.append(f'local_map_size_z:={pl.get("local_map_size_z", 2.0)}')
@@ -157,6 +168,12 @@ def generate_planner_yaw_align_args():
     print(f'enable_yaw_align:={enable_ya} yaw_align_thresh:={pl.get("yaw_align_thresh", 1.8)}')
 
 
+def generate_machine_info():
+    """Print the detected machine model and its config file."""
+    machine, path, source, _ = load_machine_config(verbose=True)
+    print('[信息] 机型: %s（来源: %s，配置: %s）' % (machine, source, path))
+
+
 def generate_lidar_args():
     """Output the LiDAR launch target (launch file + lidar_model arg).
 
@@ -209,7 +226,7 @@ def generate_logger_enabled():
 
 if __name__ == '__main__':
     if len(sys.argv) < 2:
-        print("Usage: generate_configs.py <px4ctrl|planner|closed_planner|multipoint|planner_yaw_align|lidar|monitor|logger|loc_mode>", file=sys.stderr)
+        print("Usage: generate_configs.py <px4ctrl|planner|closed_planner|multipoint|planner_yaw_align|lidar|machine_info|monitor|logger|loc_mode>", file=sys.stderr)
         sys.exit(1)
 
     cmd = sys.argv[1]
@@ -225,6 +242,8 @@ if __name__ == '__main__':
         generate_planner_yaw_align_args()
     elif cmd == 'lidar':
         generate_lidar_args()
+    elif cmd == 'machine_info':
+        generate_machine_info()
     elif cmd == 'monitor':
         generate_monitor_enabled()
     elif cmd == 'logger':
