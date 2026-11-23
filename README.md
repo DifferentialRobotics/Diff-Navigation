@@ -1,4 +1,4 @@
-# Diff-Navigation v1.4.7
+# Diff-Navigation v1.5.0
 
 ## 概述
 **Diff-Navigation** 是为**微分智飞**公司旗下教育无人机子品牌**非凸空间**适配的导航避障算法。其基于开源算法 **[EGO-Planner-v2](https://github.com/ZJU-FAST-Lab/EGO-Planner-v2)** ，并由原班人马深度参与算法优化。在继承 **EGO-Planner** 优秀框架的基础上，针对教育无人机平台的特殊需求进行了全面适配和增强，旨在提供更稳定、更可靠的科研体验。
@@ -7,7 +7,7 @@
 
 ### 1.拉取代码
   ```
-  git clone --recursive -b v1.4.7 https://gitee.com/DifferentialRobotics/Diff-Navigation.git
+  git clone --recursive -b v1.5.0 https://gitee.com/DifferentialRobotics/Diff-Navigation.git
   ```
  
 ### 2.安装 Livox-SDK2 并编译开源代码
@@ -72,7 +72,8 @@
 `config/J30v2.yaml` 与 `config/C5v3.yaml` 中包含：
 
 - `planner.map_resolution` / `planner.inflation_size`（开源 planner 地图参数）；
-- `gain.Kp0-2` / `gain.Kv0-2`（px4ctrl 位置/速度增益）。
+- `gain.Kp0-2` / `gain.Kv0-2`（px4ctrl 位置/速度增益）；
+- `lio.blind`（faster-lio 点云盲区半径：J30v2 为 0.4 m，C5v3 为 0.2 m），启动脚本会基于 `mid360.yaml` 生成机型专用临时配置并通过 `config_file` 参数传给 faster-lio；直接执行 `roslaunch faster_lio mapping_mid360.launch` 时使用 `mid360.yaml` 默认值 0.4（J30v2）。
 
 启动脚本会自动打印 `[信息] 机型: ...`（含判断来源和配置文件路径），可在终端确认当前机型。
 

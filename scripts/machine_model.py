@@ -12,6 +12,7 @@
   config/J30v2.yaml / config/C5v3.yaml
   - planner.map_resolution / planner.inflation_size
   - gain.Kp0..Kp2 / gain.Kv0..Kv2
+  - lio.blind
 
 用法:
   machine_model.py resolve   # 只打印 非凸-α Pro / 非凸-C5
@@ -62,6 +63,9 @@ DEFAULT_GAIN = {
     "Kv0": 3.5,
     "Kv1": 3.5,
     "Kv2": 3.5,
+}
+DEFAULT_LIO = {
+    "blind": 0.4,
 }
 
 
@@ -161,13 +165,15 @@ def selftest():
             config_dir,
             "J30v2.yaml",
             "planner:\n  map_resolution: 0.2\n  inflation_size: 0.4\n"
-            "gain:\n  Kp0: 4.0\n",
+            "gain:\n  Kp0: 4.0\n"
+            "lio:\n  blind: 0.4\n",
         )
         write(
             config_dir,
             "C5v3.yaml",
             "planner:\n  map_resolution: 0.1\n  inflation_size: 0.2\n"
-            "gain:\n  Kp0: 3.5\n",
+            "gain:\n  Kp0: 3.5\n"
+            "lio:\n  blind: 0.2\n",
         )
 
         cases = [
@@ -203,6 +209,8 @@ def selftest():
             failures.append("C5v3.yaml map_resolution 读取失败")
         if config.get("gain", {}).get("Kp0") != 3.5:
             failures.append("C5v3.yaml gain 读取失败")
+        if config.get("lio", {}).get("blind") != 0.2:
+            failures.append("C5v3.yaml lio.blind 读取失败")
 
         empty_dir = os.path.join(tmp, "empty")
         os.makedirs(empty_dir)
@@ -238,6 +246,7 @@ def main():
         machine, path, source, config = load_machine_config()
         planner = config.get("planner", {}) or {}
         gain = config.get("gain", {}) or {}
+        lio = config.get("lio", {}) or {}
         print("机型: %s" % machine)
         print("判断来源: %s" % source)
         print("配置文件: %s" % path)
@@ -251,6 +260,7 @@ def main():
         )
         for key in ("Kp0", "Kp1", "Kp2", "Kv0", "Kv1", "Kv2"):
             print("%s: %s" % (key, gain.get(key, DEFAULT_GAIN[key])))
+        print("blind: %s" % lio.get("blind", DEFAULT_LIO["blind"]))
         return 0
     if command == "selftest":
         return 0 if selftest() else 1

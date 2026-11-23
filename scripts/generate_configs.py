@@ -22,7 +22,7 @@ SRC_DIR = os.path.join(OPEN_DIR, 'src')
 
 sys.path.insert(0, SCRIPT_DIR)
 from lidar_model import resolve_model, check_sdk
-from machine_model import DEFAULT_PLANNER, load_machine_config
+from machine_model import DEFAULT_LIO, DEFAULT_PLANNER, load_machine_config
 
 # Track generated temp files for cleanup
 _temp_files = []
@@ -174,12 +174,34 @@ def generate_machine_info():
     print('[信息] 机型: %s（来源: %s，配置: %s）' % (machine, source, path))
 
 
+def generate_lio_config(machine_cfg):
+    """基于 faster-lio 的 mid360.yaml 生成机型专用临时配置, 返回路径.
+
+    与 px4ctrl 相同方式: 基配置保持不变, 机型参数写入临时 yaml,
+    通过 mapping_mid360.launch 的 config_file 参数加载。
+    """
+    base_path = os.path.join(SRC_DIR, 'faster-lio', 'faster-lio', 'config', 'mid360.yaml')
+    with open(base_path, 'r') as f:
+        params = yaml.safe_load(f)
+
+    # blind 由机型配置决定
+    machine_lio = machine_cfg.get('lio', {}) or {}
+    params.setdefault('preprocess', {})['blind'] = machine_lio.get('blind', DEFAULT_LIO['blind'])
+
+    tf = tempfile.NamedTemporaryFile(mode='w', suffix='.yaml', delete=False, prefix='mid360_')
+    yaml.dump(params, tf, default_flow_style=False)
+    tf.close()
+    _temp_files.append(tf.name)
+    return tf.name
+
+
 def generate_lidar_args():
-    """Output the LiDAR launch target (launch file + lidar_model arg).
+    """Output the LiDAR launch target (launch file + lidar_model/config_file args).
 
     Mid-360 / Mid-360s 由 lidar_model.py 决定（人工开关 > encrypted_sn 前缀
     AB04/AB03 > 默认 Mid-360），其它型号仍沿用 navigation_config.yaml 的
-    lidar.model。
+    lidar.model。blind 由机型配置（config/J30v2.yaml / C5v3.yaml 的
+    lio.blind）决定，缺失时默认 0.4（J30v2）。
     """
     config = load_config()
     lidar = config.get('lidar', {})
@@ -200,8 +222,14 @@ def generate_lidar_args():
     if not check_sdk(model):
         sys.exit(2)
 
-    print('mapping_mid360.launch lidar_model:=%s' % model)
+    machine, _, _, machine_cfg = load_machine_config(verbose=False)
+    machine_lio = machine_cfg.get('lio', {}) or {}
+    blind = machine_lio.get('blind', DEFAULT_LIO['blind'])
+    config_file = generate_lio_config(machine_cfg)
+
+    print('mapping_mid360.launch lidar_model:=%s config_file:=%s' % (model, config_file))
     print('[信息] 雷达型号: %s（来源: %s）' % (model, source), file=sys.stderr)
+    print('[信息] 点云盲区: %s m（机型: %s）' % (blind, machine), file=sys.stderr)
 
 
 def generate_localization_mode():

@@ -4,5 +4,6 @@ closed/devel/
 closed/src/
 open/build/
 open/devel/
+open/src/CMakeLists.txt
 logs/
 scripts/__pycache__/

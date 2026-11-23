@@ -21,7 +21,7 @@ CONFIG_PATH = os.path.join(PROJECT_ROOT, 'config', 'navigation_config.yaml')
 
 sys.path.insert(0, SCRIPT_DIR)
 from lidar_model import resolve_model
-from machine_model import DEFAULT_PLANNER, load_machine_config
+from machine_model import DEFAULT_LIO, DEFAULT_PLANNER, load_machine_config
 
 
 def get_value(config, key_path):
@@ -68,6 +68,7 @@ def main():
 
         machine_name, _, _, machine_cfg = load_machine_config(verbose=False)
         machine_planner = machine_cfg.get('planner', {}) or {}
+        machine_lio = machine_cfg.get('lio', {}) or {}
 
         print(f'TAKEOFF_HEIGHT={fc.get("takeoff_height", 0.8)}')
         print(f'TAKEOFF_LAND_SPEED={fc.get("takeoff_land_speed", 0.2)}')
@@ -80,6 +81,7 @@ def main():
         print(f'CLOSED_YAW_DOT_MAX={cp.get("yaw_dot_max", 3.0)}')
         print(f'MAP_RESOLUTION={machine_planner.get("map_resolution", DEFAULT_PLANNER["map_resolution"])}')
         print(f'INFLATION_SIZE={machine_planner.get("inflation_size", DEFAULT_PLANNER["inflation_size"])}')
+        print(f'LIO_BLIND={machine_lio.get("blind", DEFAULT_LIO["blind"])}')
 
         enable_vw = pl.get('enable_virtual_wall', True)
         print(f'ENABLE_VIRTUAL_WALL={"true" if enable_vw else "false"}')

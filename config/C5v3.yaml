@@ -6,6 +6,10 @@ planner:
   map_resolution: 0.1                  # 地图分辨率 (m)
   inflation_size: 0.2                  # 障碍物膨胀半径 (m)
 
+# faster-lio 点云预处理
+lio:
+  blind: 0.2                           # 盲区半径 (m)
+
 # px4ctrl 位置/速度增益
 gain:
   Kp0: 3.5
