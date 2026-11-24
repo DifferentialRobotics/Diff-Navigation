@@ -67,13 +67,13 @@
 
 - `AB03`：非凸-α Pro，使用 `config/J30v2.yaml`；
 - `AB04`：非凸-C5，使用 `config/C5v3.yaml`；
-- 文件缺失、`encrypted_sn` 不足 8 位或前缀无法识别：默认使用 J30v2。
+- 文件缺失、`encrypted_sn` 不足 8 位或前缀无法识别：默认使用非凸-α Pro（`config/J30v2.yaml`）。
 
 `config/J30v2.yaml` 与 `config/C5v3.yaml` 中包含：
 
 - `planner.map_resolution` / `planner.inflation_size`（开源 planner 地图参数）；
 - `gain.Kp0-2` / `gain.Kv0-2`（px4ctrl 位置/速度增益）；
-- `lio.blind`（faster-lio 点云盲区半径：J30v2 为 0.4 m，C5v3 为 0.2 m），启动脚本会基于 `mid360.yaml` 生成机型专用临时配置并通过 `config_file` 参数传给 faster-lio；直接执行 `roslaunch faster_lio mapping_mid360.launch` 时使用 `mid360.yaml` 默认值 0.4（J30v2）。
+- `lio.blind`（faster-lio 点云盲区半径：非凸-α Pro 为 0.4 m，非凸-C5 为 0.2 m），启动脚本会基于 `mid360.yaml` 生成机型专用临时配置并通过 `config_file` 参数传给 faster-lio；直接执行 `roslaunch faster_lio mapping_mid360.launch` 时使用 `mid360.yaml` 默认值 0.4（非凸-α Pro）。
 
 启动脚本会自动打印 `[信息] 机型: ...`（含判断来源和配置文件路径），可在终端确认当前机型。
 

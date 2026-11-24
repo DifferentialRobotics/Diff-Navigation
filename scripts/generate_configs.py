@@ -22,7 +22,9 @@ SRC_DIR = os.path.join(OPEN_DIR, 'src')
 
 sys.path.insert(0, SCRIPT_DIR)
 from lidar_model import resolve_model, check_sdk
-from machine_model import DEFAULT_LIO, DEFAULT_PLANNER, load_machine_config
+from machine_model import (
+    DEFAULT_LIO, DEFAULT_PLANNER, display_name, load_machine_config,
+)
 
 # Track generated temp files for cleanup
 _temp_files = []
@@ -171,7 +173,8 @@ def generate_planner_yaw_align_args():
 def generate_machine_info():
     """Print the detected machine model and its config file."""
     machine, path, source, _ = load_machine_config(verbose=True)
-    print('[信息] 机型: %s（来源: %s，配置: %s）' % (machine, source, path))
+    print('[信息] 机型: %s（来源: %s，配置: %s）'
+          % (display_name(machine), source, path))
 
 
 def generate_lio_config(machine_cfg):
@@ -201,7 +204,7 @@ def generate_lidar_args():
     Mid-360 / Mid-360s 由 lidar_model.py 决定（人工开关 > encrypted_sn 前缀
     AB04/AB03 > 默认 Mid-360），其它型号仍沿用 navigation_config.yaml 的
     lidar.model。blind 由机型配置（config/J30v2.yaml / C5v3.yaml 的
-    lio.blind）决定，缺失时默认 0.4（J30v2）。
+    lio.blind）决定，缺失时默认 0.4（非凸-α Pro）。
     """
     config = load_config()
     lidar = config.get('lidar', {})
@@ -229,7 +232,8 @@ def generate_lidar_args():
 
     print('mapping_mid360.launch lidar_model:=%s config_file:=%s' % (model, config_file))
     print('[信息] 雷达型号: %s（来源: %s）' % (model, source), file=sys.stderr)
-    print('[信息] 点云盲区: %s m（机型: %s）' % (blind, machine), file=sys.stderr)
+    print('[信息] 点云盲区: %s m（机型: %s）'
+          % (blind, display_name(machine)), file=sys.stderr)
 
 
 def generate_localization_mode():

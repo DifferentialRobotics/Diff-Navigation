@@ -37,6 +37,20 @@ from log_common import (
     check_sticks_centered, get_hint,
 )
 
+# --- 机型识别 (复用 machine_model; 依赖缺失时回退默认机型) ---
+try:
+    from machine_model import (
+        MACHINE_J30V2, MACHINE_C5V3, DEFAULT_MACHINE, MACHINE_DISPLAY,
+        resolve_machine,
+    )
+    _MACHINE_IMPORT_ERROR = None
+except Exception as _machine_import_exc:
+    # 例如 PyYAML 未安装 / machine_model.py 缺失: 不能让监控面板启动失败
+    MACHINE_J30V2, MACHINE_C5V3, DEFAULT_MACHINE = "J30v2", "C5v3", "J30v2"
+    MACHINE_DISPLAY = {"J30v2": "非凸-α Pro", "C5v3": "非凸-C5"}
+    resolve_machine = None
+    _MACHINE_IMPORT_ERROR = _machine_import_exc
+
 def _resolve_loc_mode():
     env_mode = os.environ.get('DIFF_NAV_MONITOR_MODE')
     if env_mode in ('lio', 'vio'):
@@ -52,6 +66,89 @@ VIRTUAL_CEIL, VIRTUAL_GROUND = get_safety_params()
 ODOM_TOPIC = get_odom_topic(LOC_MODE)
 MONITOR_TOPICS = get_monitor_topics(LOC_MODE)
 MONITOR_NODES = get_monitor_nodes(LOC_MODE, MONITOR_PROFILE)
+
+
+# ============================================================================
+# 机型参数 (仅监控面板显示用; 与 config/*.yaml 解耦)
+#   满电/空电电压用于换算电量百分比, flight_minutes 用于估算剩余飞行时间
+#   plausible_min/max 为合理电压区间, 越界视为机型识别错误
+# ============================================================================
+MACHINE_PROFILES = {
+    MACHINE_J30V2: {
+        "display": MACHINE_DISPLAY[MACHINE_J30V2],
+        "full_voltage": 25.2,      # 6S 满电 (100%)
+        "empty_voltage": 19.2,     # 6S 空电 (0%)
+        "flight_minutes": 16.0,    # 满电飞行时间
+        "plausible_min": 18.2,     # 空电 - 1.0V (负载压降余量)
+        "plausible_max": 26.2,     # 满电 + 1.0V (测量误差余量)
+    },
+    MACHINE_C5V3: {
+        "display": MACHINE_DISPLAY[MACHINE_C5V3],
+        "full_voltage": 16.8,      # 4S 满电 (100%)
+        "empty_voltage": 12.8,     # 4S 空电 (0%)
+        "flight_minutes": 11.0,    # 满电飞行时间
+        "plausible_min": 11.8,     # 空电 - 1.0V
+        "plausible_max": 17.8,     # 满电 + 1.0V
+    },
+}
+
+
+def _resolve_machine():
+    """识别当前机型; 模块缺失/解析异常/未知机型一律回退默认机型。"""
+    if resolve_machine is None:
+        print("[MONITOR] 机型识别模块不可用 (%s), 使用默认机型 %s"
+              % (_MACHINE_IMPORT_ERROR, MACHINE_DISPLAY[DEFAULT_MACHINE]),
+              file=sys.stderr)
+        return DEFAULT_MACHINE
+    try:
+        machine, _config_path, _source = resolve_machine(verbose=False)
+    except Exception as exc:
+        print("[MONITOR] 机型识别失败 (%s), 使用默认机型 %s"
+              % (exc, MACHINE_DISPLAY[DEFAULT_MACHINE]), file=sys.stderr)
+        return DEFAULT_MACHINE
+    if machine not in MACHINE_PROFILES:
+        print("[MONITOR] 未知机型 %s, 使用默认机型 %s"
+              % (machine, MACHINE_DISPLAY[DEFAULT_MACHINE]), file=sys.stderr)
+        return DEFAULT_MACHINE
+    return machine
+
+
+MACHINE = _resolve_machine()
+MACHINE_PROFILE = MACHINE_PROFILES[MACHINE]
+print("[MONITOR] 机型: %s" % MACHINE_PROFILE["display"], file=sys.stderr)
+
+
+def compute_battery_state(machine, voltage):
+    """按机型换算 (电量百分比, 剩余飞行分钟, 电压不匹配告警)。
+
+    纯函数, 不依赖 Qt/ROS, 便于在开发机直接验证。电压正常时告警为 None。
+    """
+    p = MACHINE_PROFILES.get(machine, MACHINE_PROFILES[DEFAULT_MACHINE])
+    percent = (voltage - p["empty_voltage"]) / (
+        p["full_voltage"] - p["empty_voltage"]) * 100.0
+    percent = max(0.0, min(100.0, percent))
+    remaining = percent / 100.0 * p["flight_minutes"]
+
+    warning = None
+    if voltage < p["plausible_min"]:
+        # 低于下限：α Pro 的电压区间更高，低电压只可能疑似 C5；C5 自身则属于电池异常
+        cause = ("疑似非凸-C5 或 S/N 识别错误" if machine == MACHINE_J30V2
+                 else "电池电压异常或 S/N 识别错误")
+        warning = (
+            "电压 %(v).1fV 与机型不匹配（%(name)s 空电 %(empty).1fV，"
+            "合理下限 %(lo).1fV），%(cause)s，请检查 /etc/device_sn.xml"
+        ) % {"v": voltage, "name": p["display"], "empty": p["empty_voltage"],
+             "lo": p["plausible_min"], "cause": cause}
+    elif voltage > p["plausible_max"]:
+        # 高于上限：C5 的电压区间更低，高电压只可能疑似 α Pro；α Pro 自身则属于电池异常
+        cause = ("疑似非凸-α Pro 或 S/N 识别错误" if machine == MACHINE_C5V3
+                 else "电池电压异常或 S/N 识别错误")
+        warning = (
+            "电压 %(v).1fV 与机型不匹配（%(name)s 满电 %(full).1fV，"
+            "合理上限 %(hi).1fV），%(cause)s，请检查 /etc/device_sn.xml"
+        ) % {"v": voltage, "name": p["display"], "full": p["full_voltage"],
+             "hi": p["plausible_max"], "cause": cause}
+    return percent, remaining, warning
 
 
 # ============================================================================
@@ -411,6 +508,11 @@ class MonitorWindow(QMainWindow):
         self._dist_label.setFont(QFont("Monospace", 14, QFont.Bold))
         self._dist_label.setStyleSheet("color: #f5c2e7;")
         grid.addWidget(self._dist_label, 2, 1)
+        grid.addWidget(QLabel("机型:"), 3, 0)
+        machine_label = QLabel(MACHINE_PROFILE["display"])
+        machine_label.setFont(QFont("Monospace", 12, QFont.Bold))
+        machine_label.setStyleSheet("color: #89b4fa;")
+        grid.addWidget(machine_label, 3, 1)
         self._info_group.setLayout(grid)
         left.addWidget(self._info_group)
 
@@ -447,6 +549,7 @@ class MonitorWindow(QMainWindow):
         sl.addLayout(bl)
         self._battery_detail = QLabel("等待数据...")
         self._battery_detail.setFont(QFont("Monospace", 11))
+        self._battery_detail.setWordWrap(True)
         sl.addWidget(self._battery_detail)
 
         rc_layout = QHBoxLayout()
@@ -555,20 +658,28 @@ class MonitorWindow(QMainWindow):
 
     def _on_battery(self, msg):
         try:
-            voltage = msg.voltage
-            if voltage <= 0:
+            try:
+                voltage = float(msg.voltage)
+            except (TypeError, ValueError):
                 return
-            # 满电 25.2V(100%), 空电 19.2V(0%), 满电飞行时间 18min
-            percent = (voltage - 19.2) / (25.2 - 19.2) * 100.0
-            percent = max(0.0, min(100.0, percent))
-            remaining = percent / 100.0 * 18.0
+            if not math.isfinite(voltage) or voltage <= 0:
+                return
+
+            percent, remaining, mismatch = compute_battery_state(MACHINE, voltage)
 
             self._battery_bar.setValue(int(percent))
             time_color = "#f38ba8" if remaining < 5 else "#a6e3a1"
-            self._battery_detail.setText(
+            detail = (
                 f"电压：{voltage:.1f}V  ({percent:.0f}%)  预计剩余飞行时间: "
-                f"<span style='color:{time_color};font-weight:bold;'>{remaining:.0f} min</span>")
-            if percent < 20:
+                f"<span style='color:{time_color};font-weight:bold;'>"
+                f"{remaining:.0f} min</span>")
+            if mismatch:
+                detail += (
+                    "<br><span style='color:#f38ba8;font-weight:bold;'>"
+                    f"警告：{mismatch}</span>")
+            self._battery_detail.setText(detail)
+
+            if mismatch or percent < 20:
                 self._battery_bar.setStyleSheet("QProgressBar::chunk { background-color: #f38ba8; border-radius: 3px; }")
             else:
                 self._battery_bar.setStyleSheet("QProgressBar::chunk { background-color: #a6e3a1; border-radius: 3px; }")

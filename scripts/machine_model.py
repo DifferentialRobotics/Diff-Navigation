@@ -51,6 +51,18 @@ MACHINE_BY_PREFIX = {
     SN_PREFIX_AB04: MACHINE_C5V3,
 }
 
+# 机型内部标识 -> 显示名称（所有人类可读输出统一走这里）
+MACHINE_DISPLAY = {
+    MACHINE_J30V2: "非凸-α Pro",
+    MACHINE_C5V3: "非凸-C5",
+}
+
+
+def display_name(machine):
+    """返回机型显示名称；未知标识原样返回。"""
+    return MACHINE_DISPLAY.get(machine, machine)
+
+
 # 机型配置缺失时的兜底值（与 非凸-α Pro 一致）
 DEFAULT_PLANNER = {
     "map_resolution": 0.2,
@@ -97,20 +109,21 @@ def resolve_machine(xml_path=None, config_dir=None, verbose=True):
         if verbose:
             if not os.path.exists(path):
                 print(
-                    "[信息] 未找到 %s，默认机型 %s。" % (path, DEFAULT_MACHINE),
+                    "[信息] 未找到 %s，默认机型 %s。"
+                    % (path, display_name(DEFAULT_MACHINE)),
                     file=sys.stderr,
                 )
             elif encrypted_sn is None:
                 print(
                     "[警告] 无法从 %s 读取有效的 encrypted_sn，默认机型 %s。"
-                    % (path, DEFAULT_MACHINE),
+                    % (path, display_name(DEFAULT_MACHINE)),
                     file=sys.stderr,
                 )
             else:
                 print(
                     "[警告] %s 的 encrypted_sn 前缀 '%s' 未识别"
                     "（仅支持 AB03/AB04），默认机型 %s。"
-                    % (path, prefix or "<不足8位>", DEFAULT_MACHINE),
+                    % (path, prefix or "<不足8位>", display_name(DEFAULT_MACHINE)),
                     file=sys.stderr,
                 )
 
@@ -195,14 +208,17 @@ def selftest():
         missing_xml = os.path.join(tmp, "missing.xml")
         actual = resolve_machine(missing_xml, config_dir, verbose=False)[0]
         if actual != DEFAULT_MACHINE:
-            failures.append("缺失 XML 应默认 %s，实际 %s" % (DEFAULT_MACHINE, actual))
+            failures.append(
+                "缺失 XML 应默认 %s，实际 %s"
+                % (display_name(DEFAULT_MACHINE), display_name(actual))
+            )
 
         ab04 = os.path.join(tmp, "ab04.xml")
         machine, path, _source, config = load_machine_config(
             ab04, config_dir, verbose=False
         )
         if machine != MACHINE_C5V3:
-            failures.append("AB04 未识别为 %s" % MACHINE_C5V3)
+            failures.append("AB04 未识别为 %s" % display_name(MACHINE_C5V3))
         if path != os.path.join(config_dir, "C5v3.yaml"):
             failures.append("AB04 未指向 C5v3.yaml")
         if config.get("planner", {}).get("map_resolution") != 0.1:
@@ -240,14 +256,14 @@ def main():
 
     command = sys.argv[1]
     if command == "resolve":
-        print(resolve_machine()[0])
+        print(display_name(resolve_machine()[0]))
         return 0
     if command == "info":
         machine, path, source, config = load_machine_config()
         planner = config.get("planner", {}) or {}
         gain = config.get("gain", {}) or {}
         lio = config.get("lio", {}) or {}
-        print("机型: %s" % machine)
+        print("机型: %s" % display_name(machine))
         print("判断来源: %s" % source)
         print("配置文件: %s" % path)
         print(

@@ -17,9 +17,9 @@ export DIFF_NAV_EDITION="open"
 
 # --- 车/狗协同专用环境变量 ---
 # 设置三个标志的位置
-export LANDMARK_0_POS="[3.25, 4.25, 1.0]"
-export LANDMARK_1_POS="[3.5, 2.5, 1.25]"
-export LANDMARK_2_POS="[3.25, 0.75, 0.75]"
+export LANDMARK_0_POS="[4.2, 4, 1.15]";
+export LANDMARK_1_POS="[5.5, 2.8, 1.25]";
+export LANDMARK_2_POS="[3.7, 1.4, 0.75]";
 # 设置灭火区偏移量, car = 0.4, dog = 0.5
 export FIRE_ZONE_X_OFFSET="0.4"
 # 不覆盖外部已设置的 DRONE_ID / swarm 环境变量
@@ -84,8 +84,6 @@ if [ "$LOGGER_ENABLED" = "true" ]; then
             LOG_SESSION_PATH=$(python3 -c "import json; print(json.load(open('$LOG_STATE_FILE')).get('session_path',''))" 2>/dev/null || echo "")
             if [ -n "$LOG_SESSION_PATH" ]; then
                 echo "Log session: $LOG_SESSION_PATH"
-                # 将本脚本的后续 stdout/stderr 同步写入日志
-                exec > >(tee -a "$LOG_SESSION_PATH/navigation_stdout.log") 2>&1
                 break
             fi
         fi
@@ -113,7 +111,7 @@ roslaunch ekf ekf_lidar.launch & sleep 5
 roslaunch diff_planner run_exp_single_lio.launch $PLANNER_ARGS & sleep 3
 roslaunch px4ctrl run_ctrl_lio.launch ctrl_param_file:="$CTRL_PARAM_FILE" & sleep 3
 roslaunch multipoint multipointplan_exp_lio.launch $MULTIPOINT_ARGS & sleep 2
-# roslaunch diff_planner exp_rviz.launch & sleep 1
+roslaunch diff_planner exp_rviz.launch & sleep 1
 
 # ---- 监控面板 ----
 MONITOR_ENABLED=$(python3 "$SCRIPTS_DIR/generate_configs.py" monitor)
